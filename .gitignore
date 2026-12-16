@@ -119,3 +119,5 @@ InitTestScene*.unity*
 /SampleScene.unity.bak6
 /用Blender重建room模型.miora
 *.gz
+*.bak_shadow2
+*.meta

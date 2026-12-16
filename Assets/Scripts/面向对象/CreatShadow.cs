@@ -12,12 +12,6 @@ public class CreatShadow : MonoBehaviour
     public Light spotLight;
     public LayerMask curtainLayer;
     public Quaternion initialRot;
-    [Header("人物")]
-    public GameObject playerPre;
-    public Vector3 playerPosOffSet;
-    public bool hasKey;
-    [Header("下一个场景名称")]
-    public string nextSceneName;
 
     //影子对皮影 键是影子 值是皮影
     private Dictionary<GameObject, GameObject> shadows = new();
@@ -25,53 +19,27 @@ public class CreatShadow : MonoBehaviour
     private void OnEnable()
     {
         EventCenter.ChangeCamera += OnChangeCamera;
-        EventCenter.GetKey += OnGetKey;
     }
 
     private void OnDisable()
     {
         EventCenter.ChangeCamera -= OnChangeCamera;
-        EventCenter.GetKey -= OnGetKey;
+        Clear();
     }
 
     private void OnChangeCamera(bool isScreen)
     {
         if (isScreen)
-        {
-            hasKey = false;
             Generate();
-        }
         else
-        {
             Clear();
-        }
-    }
-
-    private void OnGetKey(string shadowName)
-    {
-        hasKey = true;
-        foreach (var go in shadows)
-        {
-            if (go.Key && go.Key.name == shadowName)
-            {
-                go.Key.SetActive(false);
-                go.Value.SetActive(false);
-                Debug.Log("隐藏影子和皮影：" + shadowName);
-                break;
-            }
-        }
-    }
-
-    private void Start()
-    {
-        hasKey = false;
     }
 
     private void Generate()
     {
         if (database == null)
         {
-            Debug.LogError("PrefabNameSpriteSO 未设置");
+            Debug.LogError("MatSprite_SO 未设置");
             return;
         }
 
@@ -87,22 +55,19 @@ public class CreatShadow : MonoBehaviour
             {
                 if (IsNameMatch(targetName, pair))
                 {
-                    //Debug.Log($"MATCH: {targetName} -> {pair.sprite.name}");
-
                     Vector3 shadowPos = ProjectToCurtain(spotLight.transform, r.transform, curtainLayer);
+                    Debug.Log(shadowPos);
                     if (shadowPos != Vector3.zero)
                     {
-                        //计算影子的旋转角度
+                        Debug.Log(targetName + " " + pair.ToString());
                         float angle = r.gameObject.transform.eulerAngles.x - 90;
                         angle *= r.gameObject.transform.eulerAngles.z == 90 ? 1 : -1;
 
-                        //先把皮影转回初始旋转，生成阴影后再转回来
                         Quaternion rot = r.gameObject.transform.rotation;
                         r.gameObject.transform.rotation = initialRot;
                         Create2DItem(pair.sprite, shadowPos + offset, targetName, r.gameObject, angle);
                         r.gameObject.transform.rotation = rot;
                     }
-
                     break;
                 }
             }
@@ -111,7 +76,7 @@ public class CreatShadow : MonoBehaviour
 
     private bool IsNameMatch(string goName, MaterialSpritePair pair)
     {
-        if (string.IsNullOrEmpty(pair.name))
+        if (string.IsNullOrEmpty(pair.name) || pair.sprite == null)
             return false;
 
         return goName.Contains(pair.name);
@@ -119,27 +84,19 @@ public class CreatShadow : MonoBehaviour
 
     private void Create2DItem(Sprite sprite, Vector3 position, string sourceName, GameObject parentObj, float angle)
     {
-        //创建新的GameObject
-        GameObject go = new GameObject($"2D_{sourceName}");
+        GameObject go = new GameObject("2D_" + sourceName);
         if (parent) go.transform.SetParent(parent);
 
-        //设置位置和图层
         go.transform.position = position;
         go.layer = LayerMask.NameToLayer("Ground");
-
-        //同步旋转（只改 Z 轴）
         go.transform.eulerAngles = new Vector3(0f, 0f, angle);
 
-        //设置sprite
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
-        //sr.sortingOrder = 10;
-        sr.color = Color.black;        
+        sr.color = Color.black;
 
-        // 应用缩放
         ApplySpriteScale(sr, parentObj);
-
-        ApplyTagAndCollider(go, parentObj);
+        ApplyCollider(go, parentObj);
 
         shadows.Add(go, parentObj);
     }
@@ -158,50 +115,65 @@ public class CreatShadow : MonoBehaviour
         shadows.Clear();
     }
 
+#if UNITY_EDITOR
+    //编辑器下可视化从光源射向各投影物并落到幕布上的射线
+    private void OnDrawGizmos()
+    {
+        if (spotLight == null || curtain == null || database == null || database.pairs == null)
+            return;
+
+        Vector3 lightPos = spotLight.transform.position;
+        Renderer[] renderers = FindObjectsOfType<Renderer>();
+
+        foreach (var r in renderers)
+        {
+            if (r == null) continue;
+
+            foreach (var pair in database.pairs)
+            {
+                if (!IsNameMatch(r.gameObject.name, pair)) continue;
+
+                Vector3 target = r.transform.position;
+                Vector3 dir = (target - lightPos).normalized;
+                Ray ray = new Ray(lightPos, dir);
+
+                Gizmos.color = Color.yellow;
+                Gizmos.DrawWireSphere(target, 0.1f);
+
+                if (Physics.Raycast(ray, out RaycastHit hit, 100f, curtainLayer))
+                {
+                    Gizmos.color = Color.red;
+                    Gizmos.DrawLine(lightPos, hit.point);
+                    Gizmos.DrawWireSphere(hit.point, 0.15f);
+                }
+                else
+                {
+                    Gizmos.color = new Color(1f, 0.5f, 0f);
+                    Gizmos.DrawLine(lightPos, lightPos + dir * 100f);
+                }
+
+                break;
+            }
+        }
+    }
+#endif
+
     private Vector3 ProjectToCurtain(Transform lightTf, Transform shadowCaster, LayerMask curtainMask)
     {
         Vector3 dir = (shadowCaster.position - lightTf.position).normalized;
         Ray ray = new Ray(lightTf.position, dir);
 
         if (Physics.Raycast(ray, out RaycastHit hit, 100f, curtainMask))
-        {
             return hit.point;
-        }
 
         return Vector3.zero;
     }
 
-    private void ApplyTagAndCollider(GameObject go, GameObject parentObj)
+    //只给影子加一个多边形碰撞体，不再生成 player / key / door 相关逻辑
+    private void ApplyCollider(GameObject go, GameObject parentObj)
     {
-        //添加碰撞体
-        var colloder = go.AddComponent<PolygonCollider2D>();
-        Debug.Log(parentObj.tag);
-        switch (parentObj.tag)
-        {
-            case "BirthPlace":
-                Debug.Log("player");
-                colloder.isTrigger = true;
-                //生成玩家
-                GameObject player = Instantiate(playerPre, go.transform.position + playerPosOffSet, Quaternion.identity);
-                player.transform.SetParent(parent);
-                shadows.Add(player, null);
-                break;
-            case "Key":
-                colloder.isTrigger = true;
-                go.AddComponent<key_trigger>();
-                break;
-            case "Door":
-                colloder.isTrigger = true;
-                go.AddComponent<door_trigger>();
-                break;
-            case "Ground":
-                colloder.isTrigger = false;
-                break;
-            //其他先都设为触发器 不产生物理碰撞
-            default:
-                colloder.isTrigger = true;
-                break;
-        }
+        var collider = go.AddComponent<PolygonCollider2D>();
+        collider.isTrigger = !parentObj.CompareTag("Ground");
         go.tag = parentObj.tag;
     }
 
@@ -213,14 +185,14 @@ public class CreatShadow : MonoBehaviour
 
         return new Vector3[]
         {
-        c + new Vector3( e.x,  e.y,  e.z),
-        c + new Vector3( e.x,  e.y, -e.z),
-        c + new Vector3( e.x, -e.y,  e.z),
-        c + new Vector3( e.x, -e.y, -e.z),
-        c + new Vector3(-e.x,  e.y,  e.z),
-        c + new Vector3(-e.x,  e.y, -e.z),
-        c + new Vector3(-e.x, -e.y,  e.z),
-        c + new Vector3(-e.x, -e.y, -e.z),
+            c + new Vector3( e.x,  e.y,  e.z),
+            c + new Vector3( e.x,  e.y, -e.z),
+            c + new Vector3( e.x, -e.y,  e.z),
+            c + new Vector3( e.x, -e.y, -e.z),
+            c + new Vector3(-e.x,  e.y,  e.z),
+            c + new Vector3(-e.x,  e.y, -e.z),
+            c + new Vector3(-e.x, -e.y,  e.z),
+            c + new Vector3(-e.x, -e.y, -e.z),
         };
     }
 

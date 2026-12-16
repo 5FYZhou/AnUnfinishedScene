@@ -13,8 +13,8 @@ public class SceneMgr : SingletonAutomatic<SceneMgr>
 
     public void ChangeToNextScene()
     {
-        string nextSceneName = FindObjectOfType<CreatShadow>()?.nextSceneName;
-        LoadSceneAsyn(nextSceneName);
+        //string nextSceneName = FindObjectOfType<CreatShadow>()?.nextSceneName;
+        //LoadSceneAsyn(nextSceneName);
     }
 
     //异步切换场景的方法

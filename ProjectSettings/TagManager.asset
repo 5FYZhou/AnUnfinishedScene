@@ -3,18 +3,22 @@
 --- !u!78 &1
 TagManager:
   serializedVersion: 2
-  tags: []
+  tags:
+  - BirthPlace
+  - Key
+  - Door
+  - Ground
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - noshadow
   - Water
   - UI
+  - Curtain
   - 
   - 
-  - 
-  - 
+  - Ground
   - 
   - 
   - 

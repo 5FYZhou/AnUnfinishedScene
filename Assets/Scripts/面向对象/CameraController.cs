@@ -29,13 +29,23 @@ public class CameraController : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Tab) && !isSwitching)
+        if (!isSwitching && TabPressed())
         {
             if (!inScreenView)
                 StartCoroutine(FlyIntoScreen());
             else
                 StartCoroutine(FlyBack());
         }
+    }
+
+    bool TabPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return UnityEngine.InputSystem.Keyboard.current != null
+            && UnityEngine.InputSystem.Keyboard.current.tabKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.Tab);
+#endif
     }
 
     IEnumerator FlyIntoScreen()

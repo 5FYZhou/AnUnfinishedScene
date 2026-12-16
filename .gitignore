@@ -112,3 +112,9 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+/BlenderRoomExport
+/.workbuddy/memory
+/CameraController.cs.bak
+/SampleScene.unity.bak5
+/SampleScene.unity.bak6
+/用Blender重建room模型.miora

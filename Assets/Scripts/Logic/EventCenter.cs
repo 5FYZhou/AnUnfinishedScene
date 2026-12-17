@@ -1,28 +1,28 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
 
-public static class EventCenter
+namespace Unfinished.Logic
 {
-    public static event Action<bool> ChangeCamera;
-
-    public static void CallChangeCamera(bool isScreen)
+    public static class EventCenter
     {
-        ChangeCamera?.Invoke(isScreen);
-    }
+        public static event Action<bool> ChangeCamera;
 
-    public static event Action<string> GetKey;
+        public static void CallChangeCamera(bool isScreen)
+        {
+            ChangeCamera?.Invoke(isScreen);
+        }
 
-    public static void CallGetKey(string keyName)
-    {
-        GetKey?.Invoke(keyName);
-    }
+        public static event Action<string> GetKey;
 
-    public static event Action TouchDoor;
+        public static void CallGetKey(string keyName)
+        {
+            GetKey?.Invoke(keyName);
+        }
 
-    public static void CallTouchDoor()
-    {
-        TouchDoor?.Invoke();
+        public static event Action TouchDoor;
+
+        public static void CallTouchDoor()
+        {
+            TouchDoor?.Invoke();
+        }
     }
 }

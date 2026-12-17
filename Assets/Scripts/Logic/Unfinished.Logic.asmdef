@@ -1,0 +1,17 @@
+{
+    "name": "Unfinished.Logic",
+    "rootNamespace": "Unfinished.Logic",
+    "references": [
+        "Unfinished.Foundation",
+        "Unfinished.Data"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

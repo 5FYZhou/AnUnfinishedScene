@@ -1,9 +1,20 @@
 ﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.Device;
+using Unfinished.Logic;
+using Unfinished.Presentation.Root;
 
-public class CameraController : MonoBehaviour
+namespace Unfinished.Presentation
 {
+public class CameraController : MonoBehaviour, ISceneRoot, IRenderTicked
+{
+    public int Order => SceneOrder.Camera;
+
+    private void OnEnable() => GameRoot.Instance.RegisterSceneRoot(this);
+    private void OnDisable() => GameRoot.Instance.UnregisterSceneRoot(this);
+
+    public void Attach() { }
+
     public Camera mainCam;
     public Camera screenCam;
 
@@ -27,7 +38,7 @@ public class CameraController : MonoBehaviour
         screenCam.enabled = false;
     }
 
-    void Update()
+    public void RenderTick(float deltaTime)
     {
         if (!isSwitching && TabPressed())
         {
@@ -120,4 +131,5 @@ public class CameraController : MonoBehaviour
         //触发切换摄像机事件
         EventCenter.CallChangeCamera(inScreenView);
     }
+}
 }

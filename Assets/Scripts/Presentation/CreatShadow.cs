@@ -1,6 +1,10 @@
 ﻿﻿using System.Collections.Generic;
 using UnityEngine;
+using Unfinished.Data;
+using Unfinished.Logic;
 
+namespace Unfinished.Presentation
+{
 public class CreatShadow : MonoBehaviour
 {
     public MatSprite_SO database;
@@ -89,7 +93,7 @@ public class CreatShadow : MonoBehaviour
 
         Clear();
 
-        Renderer[] renderers = FindObjectsOfType<Renderer>();
+        Renderer[] renderers = FindObjectsByType<Renderer>(FindObjectsSortMode.None);
 
         foreach (var r in renderers)
         {
@@ -259,7 +263,7 @@ public class CreatShadow : MonoBehaviour
             return;
 
         Vector3 lightPos = spotLight.transform.position;
-        Renderer[] renderers = FindObjectsOfType<Renderer>();
+        Renderer[] renderers = FindObjectsByType<Renderer>(FindObjectsSortMode.None);
 
         foreach (var r in renderers)
         {
@@ -379,4 +383,5 @@ public class CreatShadow : MonoBehaviour
         );
     }
     #endregion
+}
 }

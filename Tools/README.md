@@ -1,8 +1,8 @@
 # Tools · 工程门禁
 
-> 状态：门禁从 CogworkDancers 工程迁入，判据已本地化为 `Unfinished.*` 命名空间 + 五层 asmdef + `GameRoot` 单例的目标架构。
-> 当前工程尚未按该架构改造（代码还在 `Assets/Scripts/**` 平铺、无 asmdef），两份基线因此为空、未封印；
-> 待按 `AGENTS.md` 改造完成后再跑 `-Mode seal` / `-Seal` 建立基线。
+> 状态：门禁从 CogworkDancers 工程迁入，判据已本地化为 `Unfinished.*` 命名空间 + 五层 asmdef + `GameRoot` 单例。
+> 2026-12-17 已按 `AGENTS.md` 完成首次改造并封印两份基线（`sealedAt: d4e2dfb`）：
+> 5 个程序集、9 个手写 `.cs`，编译 0 error / 0 warning，注释 1,679 字符。日常改动照本页命令跑即可。
 
 两个脚本、两份基线。**都在 `Assets/` 外运行，不参与编译**（不在任何 asmdef 目录下，不会进任何程序集）。
 

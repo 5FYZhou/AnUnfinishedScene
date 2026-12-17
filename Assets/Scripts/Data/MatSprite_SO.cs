@@ -1,6 +1,8 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
+namespace Unfinished.Data
+{
 [CreateAssetMenu(
     fileName = "MaterialSprite_SO",
     menuName = "Material Sprite SO/new"
@@ -17,4 +19,5 @@ public class MaterialSpritePair
     public Sprite sprite;
     [Tooltip("生成的影子碰撞体是否为触发器")]
     public bool isTrigger = false;
+}
 }

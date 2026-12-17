@@ -1,0 +1,20 @@
+{
+    "name": "Unfinished.Presentation",
+    "rootNamespace": "Unfinished.Presentation",
+    "references": [
+        "Unfinished.Foundation",
+        "Unfinished.Data",
+        "Unfinished.Logic",
+        "Unfinished.Generated",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

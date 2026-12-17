@@ -2,9 +2,19 @@
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
+using Unfinished.Presentation.Root;
 
-public class playerMove : MonoBehaviour
+namespace Unfinished.Presentation
 {
+public class playerMove : MonoBehaviour, ISceneRoot, IRenderTicked
+{
+    public int Order => SceneOrder.Player;
+
+    private void OnEnable() => GameRoot.Instance.RegisterSceneRoot(this);
+    private void OnDisable() => GameRoot.Instance.UnregisterSceneRoot(this);
+
+    public void Attach() { }
+
     private bool canMove = true;
 
     private Rigidbody2D rb;
@@ -44,7 +54,7 @@ public class playerMove : MonoBehaviour
         initPos = transform.position;
 
         mainCam = null;
-        var cameras = FindObjectsOfType<Camera>();
+        var cameras = FindObjectsByType<Camera>(FindObjectsSortMode.None);
         foreach (var cam in cameras)
         {
             if (cam.name == "screenCamera")
@@ -75,7 +85,7 @@ public class playerMove : MonoBehaviour
         isjumping = false;
     }
 
-    void Update()
+    public void RenderTick(float deltaTime)
     {
         if (!canMove) return;
         CheckGrounded();
@@ -228,4 +238,5 @@ public class playerMove : MonoBehaviour
     }
 #endif
 
+}
 }

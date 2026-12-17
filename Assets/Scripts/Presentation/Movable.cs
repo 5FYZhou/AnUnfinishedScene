@@ -1,6 +1,8 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
 
+namespace Unfinished.Presentation
+{
 public class Movable : MonoBehaviour
 {
     [Header("Move Limits")]
@@ -74,4 +76,5 @@ public class Movable : MonoBehaviour
     }
 
 
+}
 }

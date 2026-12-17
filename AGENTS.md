@@ -5,9 +5,9 @@
 > `Docs/工程/注释规范.md` 是本文件 §7 的展开细则（预算口径、命令、反例对照）：两者冲突时**以本文件为准**，  
 > 它只许细化、不许放宽 §7 的红线。
 >
-> **状态**：本宪章与 `Tools/` 门禁从 CogworkDancers 工程迁入，描述的是**目标架构**。  
-> 当前代码仍在 `Assets/Scripts/**` 下平铺（无 asmdef、无 `GameRoot`），正在按本文件逐条改造。  
-> 文中"当前"的目录 / 命名空间 / 基线，指的是**改造完成后的目标态**，不是今天磁盘上的样子。
+> **状态**：本宪章与 `Tools/` 门禁从 CogworkDancers 工程迁入，2026-12-17 已完成首次改造：  
+> 保留的脚本已迁入 5 个 asmdef 对应目录、命名空间统一为 `Unfinished.*`、`GameRoot` 收敛唯一 `Update`。  
+> 两份基线已于同日封印（`d4e2dfb`）。孤儿脚本按可达性删除，需要时从 git 或 CogworkDancers 找回。
 
 工程底盘：Unity **6000.3.24f1**（Unity 6）、**2D** + URP 17.3、Input System 1.20、**5 个 asmdef**  
 （`Unfinished.Foundation` / `Unfinished.Data` / `Unfinished.Logic` / `Unfinished.Presentation` / `Unfinished.Generated`，  
@@ -27,14 +27,14 @@ pwsh Tools/compile-gate.ps1
 ```
 
 - **通过判据**：**0 error**（每个 asmdef 一个程序集，逐个编到 0 error）。
-- **警告基线**：记在 `Tools/compile-gate.json`，当前是**空表、未封印**（`sealedAt: unsealed`，2026-12-17 迁入）。
+- **警告基线**：记在 `Tools/compile-gate.json`，2026-12-17 已封印（`sealedAt: d4e2dfb`），当前**空表**。
   - **新增任何 warning 视为不合规**，不许用 `#pragma warning disable` 掩盖。
   - `MSB3277`（`System.Net.Http` 版本冲突）来自引擎自带的 netstandard shim，与代码无关，不作为判据。
 - 为什么不能裸 `dotnet build`：csproj 的 `<Compile>` 清单只由 Unity 重新生成，新增/改名文件后它就是过期的，  
   裸 build 会**漏编**（门是绿的、编辑器里一片红）。门禁现场按 asmdef 重扫文件表，生成  
   `Temp/compile-gate/<程序集名>.csproj` 再编，并顺带验 §2 的越层与 §5 的"只有 GameRoot 有 Update / FixedUpdate"。
-- 当前状态（2026-12-17）：工程尚未建立 asmdef，门禁**暂不可用**——待按 §2 建好 5 个程序集、按 §5 立好 `GameRoot`  
-  后首次实跑，再用 `compile-gate.ps1 -Seal` 封印基线。
+- 当前实测（2026-12-17）：5 个程序集、9 个 `.cs`（`Presentation` 6 / `Foundation` 1 / `Data` 1 / `Logic` 1，  
+  `Generated` 的生成物不计入门禁），**0 error / 0 warning**。
 - 编辑器内编译同样必须 0 error；两者不一致时以编辑器为准并回头查出原因。
 
 ---
@@ -228,9 +228,8 @@ pwsh Tools/compile-gate.ps1
    不许"顺手把红线改成合法"。
 6. **改注释 == 改代码**：同样要过编译门。清理注释时不许顺手改代码 token、缩进、  
    字符串字面量（`[Tooltip("…")]` / `[Header("…")]` 里的中文**是代码**）、行尾风格或 BOM。
-7. **当前基线**：从 CogworkDancers 迁入，本项目**尚未封印**（`comment-budget.json`：`sealedAt: unsealed`，2026-12-17）。  
-   预算表 `files` 为空，所有手写 `.cs` 走默认上限 `max(8.0 × 代码行, 250)`；按本文件改造完成、清理验收后跑  
-   `-Mode seal` 建立本项目自己的逐文件基线。数字口径见规范 §5.2。  
+7. **当前基线**：2026-12-17 首次封印（`comment-budget.json`：`sealedAt: d4e2dfb`），9 个手写文件、1,679 注释字符。  
+   动过的文件注释字符数不得超上表登记值；新文件走默认上限 `max(8.0 × 代码行, 250)`。数字口径见规范 §5.2。  
    `tagAllow` 为**空表**——任何白名单外标签都是直接 FAIL，没有"不新增即可"的缓冲。  
    `[Tooltip]` / `[Header]` 的规矩单独一套（规范 §4.8：写单位与边界、不复述字段名），且不计入注释预算。
 
@@ -313,12 +312,10 @@ pwsh Tools/compile-gate.ps1
 
 ## 11. 工程速查
 
-> 源工程曾有 `Docs/工程/工程速查.md` 路径索引，但那是按它自己的文件树写的，本项目**未迁入**——
-> 照搬会把人带向不存在的路径。待 §2 的分层改造完成后，再按本工程真实文件树建一份。
+路径索引已独立成 **`Docs/工程/工程速查.md`**（按「宪章 / 程序集 / 驱动 / 表现层 / 场景 / 门禁」分组）。
+本章只留三条口径，别的不重复：
 
-找文件的口径（现在就适用）：
-
-1. **目录与命名空间严格对齐**：按 §2 的 `Assets/Scripts/{Foundation,Data,Logic,Presentation}/**` ↔ `Unfinished.**` 去找，
-   表里没有的东西按分层顺藤摸瓜。
-2. **贴路径前先确认它真实存在**：门禁查不出文档说谎，过期路径比没有路径更坏。
-3. **规矩只认本文件与 `Docs/工程/注释规范.md`**：任何速查表都只是导航，冲突时以宪章为准。
+1. **那张表只是导航，不立规矩**：它与本文件或 `Docs/工程/注释规范.md` 冲突时，**以本文件为准**。
+2. **贴进去的路径必须真实存在**：增删改关键文件后同步那张表，过期项就地改掉——它过期了就会把人带错地方，
+   而门禁查不出文档说谎。
+3. **找文件先看表**，别靠猜目录；表里没有的东西，按 §2 的分层去找，找不到就补一行。

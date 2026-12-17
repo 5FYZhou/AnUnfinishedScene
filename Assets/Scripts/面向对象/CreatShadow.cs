@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+﻿﻿using System.Collections.Generic;
 using UnityEngine;
 
 public class CreatShadow : MonoBehaviour
@@ -22,8 +22,18 @@ public class CreatShadow : MonoBehaviour
     [Range(0f, 1f)]
     public float minShadowAlpha = 0.2f;
 
+    [Header("公鸡出生")]
+    [Tooltip("运行时生成的公鸡预制体")]
+    public GameObject playerPre;
+    [Tooltip("皮影出生点：切到幕前时在此 Transform 位置生成公鸡")]
+    public Transform birthPoint;
+    [Tooltip("相对出生点的偏移")]
+    public Vector3 playerPosOffSet = Vector3.zero;
+
     //影子对皮影 键是影子 值是皮影
     private Dictionary<GameObject, GameObject> shadows = new();
+    //运行时生成的公鸡
+    private GameObject spawnedPlayer;
 
     private void OnEnable()
     {
@@ -39,9 +49,34 @@ public class CreatShadow : MonoBehaviour
     private void OnChangeCamera(bool isScreen)
     {
         if (isScreen)
+        {
             Generate();
+            SpawnPlayer();
+        }
         else
+        {
             Clear();
+            ClearPlayer();
+        }
+    }
+
+    private void SpawnPlayer()
+    {
+        ClearPlayer();
+        if (playerPre == null || birthPoint == null)
+        {
+            Debug.LogWarning("CreatShadow: 公鸡预制体或出生点未设置，跳过生成公鸡");
+            return;
+        }
+        spawnedPlayer = Instantiate(playerPre, birthPoint.position + playerPosOffSet, birthPoint.rotation);
+        if (parent) spawnedPlayer.transform.SetParent(parent);
+    }
+
+    private void ClearPlayer()
+    {
+        if (spawnedPlayer)
+            Destroy(spawnedPlayer);
+        spawnedPlayer = null;
     }
 
     private void Generate()
@@ -181,10 +216,38 @@ public class CreatShadow : MonoBehaviour
         UnityEditor.Handles.Label(farPos + Vector3.up * 0.25f, $"最远投影位置 α={minShadowAlpha:0.00}");
     }
 
+    //编辑器下预览公鸡出生点及其地面检测射线（公鸡运行时才生成，静态场景看不到 playerMove 的 Gizmo）
+    private void DrawBirthPointGizmo()
+    {
+        if (birthPoint == null) return;
+
+        Vector3 bp = birthPoint.position + playerPosOffSet;
+        //与 playerMove 默认值一致
+        const float rayDistance = 3f;
+        Vector2 rayOffset = new Vector2(0f, -0.1f);
+        Vector2 origin = (Vector2)bp + rayOffset;
+        Vector2 end = origin + Vector2.down * rayDistance;
+
+        RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.down, rayDistance);
+        bool grounded = hit.collider != null;
+
+        Gizmos.color = Color.cyan;
+        Gizmos.DrawWireSphere(bp, 0.15f);
+        Gizmos.color = grounded ? Color.green : Color.red;
+        Gizmos.DrawLine(origin, end);
+        Vector3 tip = grounded ? (Vector3)hit.point : (Vector3)end;
+        Gizmos.DrawWireSphere(tip, 0.1f);
+
+        UnityEditor.Handles.color = Color.cyan;
+        UnityEditor.Handles.Label(bp + Vector3.up * 0.3f,
+            playerPre != null ? "公鸡出生点" : "公鸡出生点(未设预制体)");
+    }
+
     //编辑器下可视化从光源射向各投影物并落到幕布上的射线
     private void OnDrawGizmos()
     {
         DrawAlphaRangeGizmo();
+        DrawBirthPointGizmo();
 
         if (spotLight == null || curtain == null || database == null || database.pairs == null)
             return;
@@ -239,8 +302,8 @@ public class CreatShadow : MonoBehaviour
     //只给影子加一个多边形碰撞体，不再生成 player / key / door 相关逻辑
     private void ApplyCollider(GameObject go, GameObject parentObj)
     {
-        var collider = go.AddComponent<PolygonCollider2D>();
-        collider.isTrigger = !parentObj.CompareTag("Ground");
+        var collider = go.AddComponent<BoxCollider2D>();
+        //collider.isTrigger = !parentObj.CompareTag("Ground");
         go.tag = parentObj.tag;
     }
 

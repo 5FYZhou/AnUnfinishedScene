@@ -107,7 +107,7 @@ public class CreatShadow : MonoBehaviour
 
                         Quaternion rot = r.gameObject.transform.rotation;
                         r.gameObject.transform.rotation = initialRot;
-                        Create2DItem(pair.sprite, shadowPos + offset, targetName, r.gameObject, angle);
+                        Create2DItem(pair.sprite, shadowPos + offset, targetName, r.gameObject, angle, pair.isTrigger);
                         r.gameObject.transform.rotation = rot;
                     }
                     break;
@@ -124,7 +124,7 @@ public class CreatShadow : MonoBehaviour
         return goName.Contains(pair.name);
     }
 
-    private void Create2DItem(Sprite sprite, Vector3 position, string sourceName, GameObject parentObj, float angle)
+    private void Create2DItem(Sprite sprite, Vector3 position, string sourceName, GameObject parentObj, float angle, bool isTrigger)
     {
         GameObject go = new GameObject("2D_" + sourceName);
         if (parent) go.transform.SetParent(parent);
@@ -146,7 +146,7 @@ public class CreatShadow : MonoBehaviour
         sr.color = color;
 
         ApplySpriteScale(sr, parentObj);
-        ApplyCollider(go, parentObj);
+        ApplyCollider(go, parentObj, isTrigger);
 
         shadows.Add(go, parentObj);
     }
@@ -216,31 +216,37 @@ public class CreatShadow : MonoBehaviour
         UnityEditor.Handles.Label(farPos + Vector3.up * 0.25f, $"最远投影位置 α={minShadowAlpha:0.00}");
     }
 
-    //编辑器下预览公鸡出生点及其地面检测射线（公鸡运行时才生成，静态场景看不到 playerMove 的 Gizmo）
+    //编辑器下预览公鸡出生点；地面检测射线由 playerMove 画在公鸡自身上。
+    //播放时不再画静态射线，避免公鸡移动后射线留在出生点造成"不跟随"的错觉。
     private void DrawBirthPointGizmo()
     {
         if (birthPoint == null) return;
 
         Vector3 bp = birthPoint.position + playerPosOffSet;
-        //与 playerMove 默认值一致
-        const float rayDistance = 3f;
-        Vector2 rayOffset = new Vector2(0f, -0.1f);
-        Vector2 origin = (Vector2)bp + rayOffset;
-        Vector2 end = origin + Vector2.down * rayDistance;
-
-        RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.down, rayDistance);
-        bool grounded = hit.collider != null;
-
         Gizmos.color = Color.cyan;
         Gizmos.DrawWireSphere(bp, 0.15f);
-        Gizmos.color = grounded ? Color.green : Color.red;
-        Gizmos.DrawLine(origin, end);
-        Vector3 tip = grounded ? (Vector3)hit.point : (Vector3)end;
-        Gizmos.DrawWireSphere(tip, 0.1f);
 
         UnityEditor.Handles.color = Color.cyan;
         UnityEditor.Handles.Label(bp + Vector3.up * 0.3f,
             playerPre != null ? "公鸡出生点" : "公鸡出生点(未设预制体)");
+
+        if (Application.isPlaying) return;
+
+        //编辑态静态预览：蓝色粗线，保留出生点的 z
+        const float rayDistance = 3f;
+        Vector3 origin = bp + new Vector3(0f, -0.1f, 0f);
+        Vector3 end = origin + Vector3.down * rayDistance;
+
+        RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.down, rayDistance);
+        bool grounded = hit.collider != null;
+
+        Color blue = grounded ? new Color(0.2f, 0.6f, 1f, 1f) : new Color(0.1f, 0.25f, 0.5f, 1f);
+        Gizmos.color = blue;
+        UnityEditor.Handles.color = blue;
+        UnityEditor.Handles.DrawAAPolyLine(4f, origin, end);
+
+        Vector3 tip = grounded ? new Vector3(hit.point.x, hit.point.y, origin.z) : end;
+        Gizmos.DrawWireSphere(tip, 0.1f);
     }
 
     //编辑器下可视化从光源射向各投影物并落到幕布上的射线
@@ -300,10 +306,10 @@ public class CreatShadow : MonoBehaviour
     }
 
     //只给影子加一个多边形碰撞体，不再生成 player / key / door 相关逻辑
-    private void ApplyCollider(GameObject go, GameObject parentObj)
+    private void ApplyCollider(GameObject go, GameObject parentObj, bool isTrigger)
     {
         var collider = go.AddComponent<BoxCollider2D>();
-        //collider.isTrigger = !parentObj.CompareTag("Ground");
+        collider.isTrigger = isTrigger;
         go.tag = parentObj.tag;
     }
 

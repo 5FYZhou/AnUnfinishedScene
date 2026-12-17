@@ -88,10 +88,11 @@ public class playerMove : MonoBehaviour
     void CheckGrounded()
     {
         if (rb == null) return;
-        Vector2 rayOrigin = (Vector2)transform.position + rayOffset;
+        //保留 transform.position.z，射线才能贴着公鸡所在平面，而不是画到 z=0
+        Vector3 rayOrigin = transform.position + (Vector3)rayOffset;
         RaycastHit2D hit = Physics2D.Raycast(rayOrigin, Vector2.down, rayDistance, groundLayer);
         isGrounded = hit.collider != null && Mathf.Abs(rb.linearVelocity.y) < 0.15f;
-        Debug.DrawLine(rayOrigin, rayOrigin + Vector2.down * rayDistance, Color.red);
+        Debug.DrawLine(rayOrigin, rayOrigin + Vector3.down * rayDistance, Color.blue);
 
         if (isGrounded)
         {
@@ -194,31 +195,35 @@ public class playerMove : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    // 编辑器下画出地面检测射线：绿色=命中地面，红色=未命中
+    // 编辑器下画出地面检测射线：蓝色粗线，起点实时取公鸡自身位置（含 z）
     private void OnDrawGizmos()
     {
-        Vector2 rayOrigin = (Vector2)transform.position + rayOffset;
-        Vector2 end = rayOrigin + Vector2.down * rayDistance;
+        Vector3 rayOrigin = transform.position + (Vector3)rayOffset;
+        Vector3 end = rayOrigin + Vector3.down * rayDistance;
 
         RaycastHit2D hit = Physics2D.Raycast(rayOrigin, Vector2.down, rayDistance, groundLayer);
         bool grounded = hit.collider != null;
 
-        Gizmos.color = grounded ? Color.green : Color.red;
-        Gizmos.DrawLine(rayOrigin, end);
+        //命中=亮蓝，未命中=暗蓝；统一蓝色系
+        Color blue = grounded ? new Color(0.2f, 0.6f, 1f, 1f) : new Color(0.1f, 0.25f, 0.5f, 1f);
+        Gizmos.color = blue;
+        UnityEditor.Handles.color = blue;
+
+        //Gizmos.DrawLine 不能设置线宽，用 Handles 画粗线
+        UnityEditor.Handles.DrawAAPolyLine(4f, rayOrigin, end);
 
         // 起点小方块
         Gizmos.DrawWireCube(rayOrigin, new Vector3(0.06f, 0.06f, 0f));
 
-        // 命中点 / 射线末端
-        Vector3 tip = grounded ? (Vector3)hit.point : (Vector3)end;
+        // 命中点 / 射线末端（保留射线所在平面的 z）
+        Vector3 tip = grounded ? new Vector3(hit.point.x, hit.point.y, rayOrigin.z) : end;
         Gizmos.DrawWireSphere(tip, 0.1f);
 
         // 射线端点十字
-        Gizmos.DrawLine(tip + Vector3.left * 0.12f, tip + Vector3.right * 0.12f);
-        Gizmos.DrawLine(tip + Vector3.down * 0.12f, tip + Vector3.up * 0.12f);
+        UnityEditor.Handles.DrawAAPolyLine(3f, tip + Vector3.left * 0.12f, tip + Vector3.right * 0.12f);
+        UnityEditor.Handles.DrawAAPolyLine(3f, tip + Vector3.down * 0.12f, tip + Vector3.up * 0.12f);
 
-        UnityEditor.Handles.color = Gizmos.color;
-        UnityEditor.Handles.Label(rayOrigin + Vector2.right * 0.15f,
+        UnityEditor.Handles.Label(rayOrigin + Vector3.right * 0.15f,
             grounded ? $"Grounded ({hit.distance:0.00})" : "No Ground");
     }
 #endif

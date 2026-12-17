@@ -15,4 +15,6 @@ public class MaterialSpritePair
 {
     public string name;
     public Sprite sprite;
+    [Tooltip("生成的影子碰撞体是否为触发器")]
+    public bool isTrigger = false;
 }

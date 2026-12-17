@@ -15,13 +15,19 @@ MonoBehaviour:
   pairs:
   - name: 01_Courtyard_Wall
     sprite: {fileID: 21300000, guid: ebad20d3c5d93624d89c97a2441a0275, type: 3}
+    isTrigger: 1
   - name: 02_Left_Ground
     sprite: {fileID: 21300000, guid: d5bea892b62b56847a017a17ef02a59d, type: 3}
+    isTrigger: 0
   - name: 03_Right_Ground
     sprite: {fileID: 21300000, guid: 09b5ee13929ce444b9ac4ef2f94d71ff, type: 3}
+    isTrigger: 0
   - name: 04_High_Platform
     sprite: {fileID: 21300000, guid: d89ff9af2275f9644bebf4c78432a819, type: 3}
+    isTrigger: 0
   - name: 05_Millet_Goal
     sprite: {fileID: 21300000, guid: 3ec5b4eb9cf837747ad44f0beead7825, type: 3}
+    isTrigger: 1
   - name: 06_Grass_Stones
     sprite: {fileID: 21300000, guid: 89a2d7e8959a7be4da9f9f548978b46c, type: 3}
+    isTrigger: 1

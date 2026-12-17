@@ -1,0 +1,9 @@
+{
+  "note": "注释预算表：每个文件的注释有效字符上限。只降不升；上调必须写明理由（个别文件定点上调该条目，全表重封印才跑 -Mode seal）。口径见 Docs/工程/注释规范.md §5。覆盖面：Assets/Scripts/** 的手写 C#，不含 Generated/。tagAllow 是白名单外 XML 标签的存量豁免（按文件计处数），同样只降不升。本项目尚未封印，files 为空即全部文件走 densityCap 默认上限；按 AGENTS.md 改造完成后再跑 -Mode seal 建立基线。",
+  "sealedAt": "unsealed",
+  "sealedOn": "2026-12-17",
+  "densityCap": 8.0,
+  "files": {},
+  "tagAllow": {},
+  "budgetRaises": {}
+}

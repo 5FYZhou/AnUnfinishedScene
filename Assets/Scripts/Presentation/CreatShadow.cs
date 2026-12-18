@@ -18,6 +18,8 @@ public class CreatShadow : MonoBehaviour
     public Quaternion initialRot;
 
     [Header("影子透明度")]
+    [Tooltip("影子按离幕布距离改透明度的总开关；关闭后所有影子保持原透明度")]
+    public bool enableShadowAlpha = true;
     [Tooltip("离幕布在这个距离以内影子完全不透明")]
     public float opaqueDistanceZ = 0.5f;
     [Tooltip("最远投影位置相对幕布的 z 偏移 n：最远投影位置 = 幕布 z + n（当前场景光源在幕布 -z 侧，n 填负数）")]
@@ -134,7 +136,7 @@ public class CreatShadow : MonoBehaviour
         if (parent) go.transform.SetParent(parent);
 
         go.transform.position = position;
-        go.layer = LayerMask.NameToLayer("Ground");
+        go.layer = isTrigger ? LayerMask.NameToLayer("Default") : LayerMask.NameToLayer("Ground");
         go.transform.eulerAngles = new Vector3(0f, 0f, angle);
 
         var sr = go.AddComponent<SpriteRenderer>();
@@ -144,10 +146,13 @@ public class CreatShadow : MonoBehaviour
         //故水平翻转一次，恢复"幕后麦穗朝左 -> 幕前影子麦穗朝右"的镜像关系。
         sr.flipX = true;
 
-        //皮影离幕布越远，影子透明度越低
-        Color color = sr.color;
-        color.a = GetShadowAlpha(parentObj.transform.position);
-        sr.color = color;
+        //皮影离幕布越远，影子透明度越低（总开关关闭时不改透明度）
+        if (enableShadowAlpha)
+        {
+            Color color = sr.color;
+            color.a = GetShadowAlpha(parentObj.transform.position);
+            sr.color = color;
+        }
 
         ApplySpriteScale(sr, parentObj);
         ApplyCollider(go, parentObj, isTrigger);
@@ -193,6 +198,10 @@ public class CreatShadow : MonoBehaviour
         Vector3 opaquePos = curtainPos + Vector3.forward * (sign * Mathf.Min(opaqueDistanceZ, Mathf.Abs(farthestOffsetZ)));
         Vector3 farPos = curtainPos + Vector3.forward * farthestOffsetZ;
 
+        //总开关关闭时不绘制任何透明度相关内容
+        if (!enableShadowAlpha)
+            return;
+
         //幕布到全不透明边界：始终不透明
         Gizmos.color = Color.white;
         Gizmos.DrawLine(curtainPos, opaquePos);
@@ -237,7 +246,7 @@ public class CreatShadow : MonoBehaviour
         if (Application.isPlaying) return;
 
         //编辑态静态预览：蓝色粗线，保留出生点的 z
-        const float rayDistance = 3f;
+        const float rayDistance = 1f;
         Vector3 origin = bp + new Vector3(0f, -0.1f, 0f);
         Vector3 end = origin + Vector3.down * rayDistance;
 

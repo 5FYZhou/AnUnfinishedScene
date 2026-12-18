@@ -205,8 +205,8 @@ MonoBehaviour:
   moveV: {x: 1, y: 0}
   jumpV: {x: 0, y: 4}
   isGrounded: 0
-  rayDistance: 0.5
+  rayDistance: 0.1
   groundLayer:
     serializedVersion: 2
     m_Bits: 512
-  rayOffset: {x: 0, y: -0.1}
+  rayOffset: {x: 0, y: -0.35}

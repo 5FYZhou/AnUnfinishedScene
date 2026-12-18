@@ -14,20 +14,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   pairs:
   - name: 01_Courtyard_Wall
-    sprite: {fileID: 21300000, guid: ebad20d3c5d93624d89c97a2441a0275, type: 3}
+    sprite: {fileID: 5584400058189166827, guid: 98d51a5f322b80942b50febda859507b, type: 3}
     isTrigger: 1
   - name: 02_Left_Ground
-    sprite: {fileID: 21300000, guid: d5bea892b62b56847a017a17ef02a59d, type: 3}
+    sprite: {fileID: 7426965523747721130, guid: 4afd77089ccdcb1429fd74448fe0aabb, type: 3}
     isTrigger: 0
   - name: 03_Right_Ground
-    sprite: {fileID: 21300000, guid: 09b5ee13929ce444b9ac4ef2f94d71ff, type: 3}
+    sprite: {fileID: -1190515413067389045, guid: f5be0c65a1a7fe44e86ba9a80899c21c, type: 3}
     isTrigger: 0
   - name: 04_High_Platform
-    sprite: {fileID: 21300000, guid: d89ff9af2275f9644bebf4c78432a819, type: 3}
+    sprite: {fileID: 1009239243136350948, guid: 41433d0c8562e5a498b2de7660f9ad83, type: 3}
     isTrigger: 0
   - name: 05_Millet_Goal
-    sprite: {fileID: 21300000, guid: 3ec5b4eb9cf837747ad44f0beead7825, type: 3}
+    sprite: {fileID: 8579429561544604052, guid: 39df00d668a92694fa47f4459331a62f, type: 3}
     isTrigger: 1
   - name: 06_Grass_Stones
-    sprite: {fileID: 21300000, guid: 89a2d7e8959a7be4da9f9f548978b46c, type: 3}
+    sprite: {fileID: 473562912257001426, guid: cee9784019d8d5548b0a5f7a50cb61c9, type: 3}
     isTrigger: 1
+  - name: Plank_Color
+    sprite: {fileID: -8840402791867162321, guid: 6cb666497be9fdc47a1e244c9bd886e0, type: 3}
+    isTrigger: 0
+  - name: Stone_Color
+    sprite: {fileID: 8075421422375361916, guid: ba589ee4de0d3624c9b18477b8b50f14, type: 3}
+    isTrigger: 0

@@ -31,3 +31,39 @@ MonoBehaviour:
     initPosition: {x: 10.915, y: -3.176, z: 4.408}
     BorderXY: {x: 4, y: 2.2}
     BorderZ: {x: 1.5, y: 3}
+  - castName: L2_Plank
+    prefab: {fileID: 100000, guid: bdc2b85283d24b898b21a49d74572e97, type: 3}
+    icon: {fileID: 21300000, guid: 9246175616cf497478495e1d2f9ba620, type: 3}
+    isMovable: 1
+    tag: Untagged
+    scaleXYZ: {x: 0.259666667, y: 0.7863707, z: 0.037}
+    initPosition: {x: 0, y: 0, z: 0}
+    BorderXY: {x: 4, y: 2.2}
+    BorderZ: {x: 0.6, y: 2}
+  - castName: L2_Rack
+    prefab: {fileID: 100000, guid: 1386e0b907814eacb281390cc2ee58eb, type: 3}
+    icon: {fileID: 21300000, guid: 1fe7794748893354dbb62d2c1cd5cd44, type: 3}
+    isMovable: 1
+    tag: Untagged
+    scaleXYZ: {x: 0.163666667, y: 0.7863707, z: 0.178666667}
+    initPosition: {x: 0, y: 0, z: 0}
+    BorderXY: {x: 4, y: 2.2}
+    BorderZ: {x: 0.6, y: 2}
+  - castName: L2_Vat
+    prefab: {fileID: 100000, guid: 495409040d454427ad88c21c167a0a07, type: 3}
+    icon: {fileID: 21300000, guid: 92dc24dc1ed1cad4dbac69e52b3c0b8e, type: 3}
+    isMovable: 1
+    tag: Untagged
+    scaleXYZ: {x: 0.186, y: 0.7863707, z: 0.154666667}
+    initPosition: {x: 0, y: 0, z: 0}
+    BorderXY: {x: 4, y: 2.2}
+    BorderZ: {x: 0.6, y: 2}
+  - castName: L3_Plank
+    prefab: {fileID: 100000, guid: 38720017827b4ed2901ccdf9d31cb0a2, type: 3}
+    icon: {fileID: 21300000, guid: 9e10540e146bd0f4c825bafcae2fde12, type: 3}
+    isMovable: 1
+    tag: Untagged
+    scaleXYZ: {x: 0.259666667, y: 0.7863707, z: 0.037}
+    initPosition: {x: 0, y: 0, z: 0}
+    BorderXY: {x: 4, y: 2.2}
+    BorderZ: {x: 0.6, y: 2}

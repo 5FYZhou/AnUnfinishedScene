@@ -18,15 +18,23 @@ MonoBehaviour:
     isTrigger: 0
     tag: Untagged
   - name: L2_Plank
-    sprite: {fileID: -8840402791867162321, guid: 9246175616cf497478495e1d2f9ba620, type: 3}
+    sprite: {fileID: 21300000, guid: 9246175616cf497478495e1d2f9ba620, type: 3}
     isTrigger: 0
     tag: Untagged
   - name: Rack_Color
-    sprite: {fileID: 6306957004166062636, guid: 1fe7794748893354dbb62d2c1cd5cd44, type: 3}
+    sprite: {fileID: 21300000, guid: 1fe7794748893354dbb62d2c1cd5cd44, type: 3}
+    isTrigger: 0
+    tag: Untagged
+  - name: L2_Rack
+    sprite: {fileID: 21300000, guid: 1fe7794748893354dbb62d2c1cd5cd44, type: 3}
     isTrigger: 0
     tag: Untagged
   - name: Vat_Color
-    sprite: {fileID: 5983331164100842621, guid: 92dc24dc1ed1cad4dbac69e52b3c0b8e, type: 3}
+    sprite: {fileID: 21300000, guid: 92dc24dc1ed1cad4dbac69e52b3c0b8e, type: 3}
+    isTrigger: 0
+    tag: Untagged
+  - name: L2_Vat
+    sprite: {fileID: 21300000, guid: 92dc24dc1ed1cad4dbac69e52b3c0b8e, type: 3}
     isTrigger: 0
     tag: Untagged
   - name: BG2_01_CloudFar
@@ -68,4 +76,4 @@ MonoBehaviour:
   - name: BG2_10_Goal
     sprite: {fileID: -6354162683297233188, guid: b96eaf1b315170d43843ce3059421457, type: 3}
     isTrigger: 1
-    tag: Untagged
+    tag: Door

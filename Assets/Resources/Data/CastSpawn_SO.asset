@@ -37,7 +37,7 @@ MonoBehaviour:
     isMovable: 1
     tag: Untagged
     scaleXYZ: {x: 0.259666667, y: 0.7863707, z: 0.037}
-    initPosition: {x: 0, y: 0, z: 0}
+    initPosition: {x: 12.391, y: -3.491, z: 4.249}
     BorderXY: {x: 4, y: 2.2}
     BorderZ: {x: 0.6, y: 2}
   - castName: L2_Rack
@@ -46,7 +46,7 @@ MonoBehaviour:
     isMovable: 1
     tag: Untagged
     scaleXYZ: {x: 0.163666667, y: 0.7863707, z: 0.178666667}
-    initPosition: {x: 0, y: 0, z: 0}
+    initPosition: {x: 10.5, y: -3.05, z: 4.4}
     BorderXY: {x: 4, y: 2.2}
     BorderZ: {x: 0.6, y: 2}
   - castName: L2_Vat
@@ -55,7 +55,7 @@ MonoBehaviour:
     isMovable: 1
     tag: Untagged
     scaleXYZ: {x: 0.186, y: 0.7863707, z: 0.154666667}
-    initPosition: {x: 0, y: 0, z: 0}
+    initPosition: {x: 14.05, y: -3.15, z: 4.4}
     BorderXY: {x: 4, y: 2.2}
     BorderZ: {x: 0.6, y: 2}
   - castName: L3_Plank
@@ -64,6 +64,6 @@ MonoBehaviour:
     isMovable: 1
     tag: Untagged
     scaleXYZ: {x: 0.259666667, y: 0.7863707, z: 0.037}
-    initPosition: {x: 0, y: 0, z: 0}
+    initPosition: {x: 12.391, y: -3.491, z: 4.249}
     BorderXY: {x: 4, y: 2.2}
     BorderZ: {x: 0.6, y: 2}

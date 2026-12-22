@@ -1,12 +1,10 @@
 ﻿using UnityEngine;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
+using Unfinished.Logic;
 using Unfinished.Presentation.Root;
 
 namespace Unfinished.Presentation
 {
-public class playerMove : MonoBehaviour, ISceneRoot, IRenderTicked
+public class playerMove : MonoBehaviour, ISceneRoot, IPhysicsTicked
 {
     public int Order => SceneOrder.Player;
 
@@ -14,8 +12,6 @@ public class playerMove : MonoBehaviour, ISceneRoot, IRenderTicked
     private void OnDisable() => GameRoot.Instance.UnregisterSceneRoot(this);
 
     public void Attach() { }
-
-    private bool canMove = true;
 
     private Rigidbody2D rb;
     private Animator anm;
@@ -52,19 +48,11 @@ public class playerMove : MonoBehaviour, ISceneRoot, IRenderTicked
     private void TryEnterDoor()
     {
         if (GameRoot.Instance.RequestNextLevel())
-            DisableInput();
-    }
-
-    public void EnableInput()
-    {
-        canMove = true;
-    }
-
-    public void DisableInput()
-    {
-        canMove = false;
-        if (rb) rb.linearVelocity = Vector2.zero;
-        if (anm) anm.SetBool("move", false);
+        {
+            EventCenter.CallInputEnabledChanged(false);
+            if (rb) rb.linearVelocity = Vector2.zero;
+            if (anm) anm.SetBool("move", false);
+        }
     }
 
     void Start()
@@ -82,7 +70,6 @@ public class playerMove : MonoBehaviour, ISceneRoot, IRenderTicked
             }
         }
 
-        canMove = true;
         anm = GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
 
@@ -103,11 +90,10 @@ public class playerMove : MonoBehaviour, ISceneRoot, IRenderTicked
         isjumping = false;
     }
 
-    public void RenderTick(float deltaTime)
+    public void FixedTick(float deltaTime, in InputSnapshot input)
     {
-        if (!canMove) return;
         CheckGrounded();
-        CheckInput();
+        CheckInput(in input);
         HandleFlip();
         HandleVelocity();
         CheckOutOfScreen();
@@ -129,25 +115,11 @@ public class playerMove : MonoBehaviour, ISceneRoot, IRenderTicked
         }
     }
 
-    void CheckInput()
+    void CheckInput(in InputSnapshot input)
     {
-        bool isRight = false;
-        bool isLeft = false;
-        bool jumpPressed = false;
-
-#if ENABLE_INPUT_SYSTEM
-        var kb = Keyboard.current;
-        if (kb != null)
-        {
-            isLeft = kb.aKey.isPressed || kb.leftArrowKey.isPressed;
-            isRight = kb.dKey.isPressed || kb.rightArrowKey.isPressed;
-            jumpPressed = kb.spaceKey.wasPressedThisFrame;
-        }
-#else
-        isLeft = Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow);
-        isRight = Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow);
-        jumpPressed = Input.GetKeyDown(KeyCode.Space);
-#endif
+        bool isLeft = input.Move.x < 0f;
+        bool isRight = input.Move.x > 0f;
+        bool jumpPressed = input.JumpPressed;
         // 皮影戏：幕后操作方向与幕前屏幕显示相反（screenCamera 朝 -Z），保留源项目的镜像映射
         movingR = isLeft;
         movingL = isRight;

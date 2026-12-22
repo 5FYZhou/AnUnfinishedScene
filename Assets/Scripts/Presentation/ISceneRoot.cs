@@ -1,3 +1,4 @@
+using Unfinished.Logic;
 using UnityEngine;
 
 namespace Unfinished.Presentation
@@ -29,6 +30,11 @@ namespace Unfinished.Presentation
     /// <summary>渲染帧驱动：只许更新表现，deltaTime 为本帧渲染间隔</summary>
     public interface IRenderTicked
     {
-        void RenderTick(float deltaTime);
+        void RenderTick(float deltaTime, in InputSnapshot input);
+    }
+
+    public interface IPhysicsTicked
+    {
+        void FixedTick(float deltaTime, in InputSnapshot input);
     }
 }

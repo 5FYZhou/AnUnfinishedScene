@@ -1,8 +1,6 @@
 using UnityEngine;
+using Unfinished.Logic;
 using Unfinished.Presentation.Root;
-#if ENABLE_INPUT_SYSTEM
-using UnityEngine.InputSystem;
-#endif
 
 namespace Unfinished.Presentation
 {
@@ -28,29 +26,29 @@ public class MoveController : MonoBehaviour, ISceneRoot, IRenderTicked
     private Transform selected;
     private Movable movable;
 
-    public void RenderTick(float deltaTime)
+    public void RenderTick(float deltaTime, in InputSnapshot input)
     {
         if (mainCam == null) mainCam = Camera.main;
         if (mainCam == null || !mainCam.enabled) return;
 
-        HandlePick();
+        HandlePick(in input);
 
         if (selected == null || movable == null || !movable.MOVABLE) return;
 
-        HandleMove(deltaTime);
-        HandleRotate(deltaTime);
+        HandleMove(deltaTime, in input);
+        HandleRotate(deltaTime, in input);
     }
 
-    private void HandlePick()
+    private void HandlePick(in InputSnapshot input)
     {
-        if (!PointerDown(out Vector2 screenPos)) return;
+        if (!input.PointerPressed) return;
 
         if (movable != null)
             movable.ClearHighlight();
         selected = null;
         movable = null;
 
-        Ray ray = mainCam.ScreenPointToRay(screenPos);
+        Ray ray = mainCam.ScreenPointToRay(input.PointerPosition);
         if (!Physics.Raycast(ray, out RaycastHit hit, 1000f)) return;
 
         Movable hitMovable = hit.transform.GetComponentInParent<Movable>();
@@ -61,82 +59,31 @@ public class MoveController : MonoBehaviour, ISceneRoot, IRenderTicked
         movable.Highlight();
     }
 
-    private void HandleMove(float deltaTime)
+    private void HandleMove(float deltaTime, in InputSnapshot input)
     {
         Vector3 offset = selected.position - movable.InitPos;
-        Vector3 move = Vector3.zero;
+        Vector3 move = new Vector3(input.Move.x, input.Move.y, 0f);
 
-        if (KeyHeld(MoveKey.Up) && offset.y < movable.maxUp) move += Vector3.up;
-        if (KeyHeld(MoveKey.Down) && offset.y > -movable.maxDown) move -= Vector3.up;
-        if (KeyHeld(MoveKey.Right) && offset.x < movable.maxRight) move += Vector3.right;
-        if (KeyHeld(MoveKey.Left) && offset.x > -movable.maxLeft) move -= Vector3.right;
-        if (KeyHeld(MoveKey.Back) && offset.z > -movable.maxBackward) move -= Vector3.forward;
-        if (KeyHeld(MoveKey.Forward) && offset.z < movable.maxForward) move += Vector3.forward;
+        if (move.y > 0f && offset.y >= movable.maxUp) move.y = 0f;
+        if (move.y < 0f && offset.y <= -movable.maxDown) move.y = 0f;
+        if (move.x > 0f && offset.x >= movable.maxRight) move.x = 0f;
+        if (move.x < 0f && offset.x <= -movable.maxLeft) move.x = 0f;
+
+        if (input.ForwardHeld && offset.z < movable.maxForward) move.z += 1f;
+        if (input.BackHeld && offset.z > -movable.maxBackward) move.z -= 1f;
 
         if (move.sqrMagnitude > 0f)
             selected.Translate(move.normalized * speed * deltaTime, Space.World);
     }
 
-    private void HandleRotate(float deltaTime)
+    private void HandleRotate(float deltaTime, in InputSnapshot input)
     {
         float angle = 0f;
-        if (KeyHeld(MoveKey.RotateLeft)) angle -= rotateSpeed * deltaTime;
-        if (KeyHeld(MoveKey.RotateRight)) angle += rotateSpeed * deltaTime;
+        if (input.RotateLeftHeld) angle -= rotateSpeed * deltaTime;
+        if (input.RotateRightHeld) angle += rotateSpeed * deltaTime;
 
         if (Mathf.Abs(angle) > 0.0001f)
             selected.Rotate(Vector3.forward, angle, Space.World);
-    }
-
-    private enum MoveKey { Up, Down, Left, Right, Forward, Back, RotateLeft, RotateRight }
-
-    private static bool PointerDown(out Vector2 screenPos)
-    {
-#if ENABLE_INPUT_SYSTEM
-        Mouse mouse = Mouse.current;
-        if (mouse == null)
-        {
-            screenPos = default;
-            return false;
-        }
-        screenPos = mouse.position.ReadValue();
-        return mouse.leftButton.wasPressedThisFrame;
-#else
-        screenPos = Input.mousePosition;
-        return Input.GetMouseButtonDown(0);
-#endif
-    }
-
-    private static bool KeyHeld(MoveKey key)
-    {
-#if ENABLE_INPUT_SYSTEM
-        Keyboard kb = Keyboard.current;
-        if (kb == null) return false;
-        switch (key)
-        {
-            case MoveKey.Up: return kb.wKey.isPressed;
-            case MoveKey.Down: return kb.sKey.isPressed;
-            case MoveKey.Left: return kb.aKey.isPressed;
-            case MoveKey.Right: return kb.dKey.isPressed;
-            case MoveKey.Forward: return kb.eKey.isPressed;
-            case MoveKey.Back: return kb.qKey.isPressed;
-            case MoveKey.RotateLeft: return kb.rKey.isPressed;
-            case MoveKey.RotateRight: return kb.tKey.isPressed;
-        }
-        return false;
-#else
-        switch (key)
-        {
-            case MoveKey.Up: return Input.GetKey(KeyCode.W);
-            case MoveKey.Down: return Input.GetKey(KeyCode.S);
-            case MoveKey.Left: return Input.GetKey(KeyCode.A);
-            case MoveKey.Right: return Input.GetKey(KeyCode.D);
-            case MoveKey.Forward: return Input.GetKey(KeyCode.E);
-            case MoveKey.Back: return Input.GetKey(KeyCode.Q);
-            case MoveKey.RotateLeft: return Input.GetKey(KeyCode.R);
-            case MoveKey.RotateRight: return Input.GetKey(KeyCode.T);
-        }
-        return false;
-#endif
     }
 }
 }

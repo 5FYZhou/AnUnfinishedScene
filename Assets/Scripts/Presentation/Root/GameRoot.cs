@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Unfinished.Foundation;
+using Unfinished.Logic;
+using Unfinished.Presentation.Input;
 using UnityEngine;
 
 namespace Unfinished.Presentation.Root
@@ -13,6 +15,7 @@ namespace Unfinished.Presentation.Root
         private readonly List<ISceneRoot> _pendingAttach = new();
 
         private SceneTransition _sceneTransition;
+        private InputProvider _inputProvider;
 
         protected override void Awake()
         {
@@ -25,6 +28,8 @@ namespace Unfinished.Presentation.Root
                 return;
             }
 
+            _inputProvider = new InputProvider();
+            _inputProvider.Init();
             _sceneTransition = SceneTransition.CreatePersistent();
         }
 
@@ -37,6 +42,8 @@ namespace Unfinished.Presentation.Root
         {
             _sceneRoots.Clear();
             _pendingAttach.Clear();
+            _inputProvider?.Dispose();
+            _inputProvider = null;
         }
 
         /// <summary>注册场景根：重复是 no-op，真正的装配推到驱动帧统一做</summary>
@@ -61,12 +68,35 @@ namespace Unfinished.Presentation.Root
             // 先装配再驱动
             AttachPending();
 
+            _inputProvider?.Tick();
+            InputSnapshot input = _inputProvider != null ? _inputProvider.RenderSnapshot : default;
+
             float renderDt = Time.unscaledDeltaTime;
 
             for (int i = 0; i < _sceneRoots.Count; i++)
             {
-                if (_sceneRoots[i] is IRenderTicked ticked) ticked.RenderTick(renderDt);
+                if (_sceneRoots[i] is IRenderTicked ticked) ticked.RenderTick(renderDt, in input);
             }
+        }
+
+        private void FixedUpdate()
+        {
+            AttachPending();
+
+            InputSnapshot input = default;
+            if (_inputProvider != null)
+            {
+                _inputProvider.BeginStep();
+                input = _inputProvider.Snapshot;
+            }
+
+            float fixedDt = Time.fixedDeltaTime;
+            for (int i = 0; i < _sceneRoots.Count; i++)
+            {
+                if (_sceneRoots[i] is IPhysicsTicked ticked) ticked.FixedTick(fixedDt, in input);
+            }
+
+            _inputProvider?.EndStep();
         }
 
         private void AttachPending()

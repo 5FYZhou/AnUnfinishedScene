@@ -19,19 +19,23 @@ public class SpawnMenuControl : MonoBehaviour
     private void OnEnable()
     {
         EventCenter.ChangeCamera += OnChangeCamera;
+        EventCenter.DialogueFinished += OnDialogueFinished;
     }
 
     private void OnDisable()
     {
         EventCenter.ChangeCamera -= OnChangeCamera;
+        EventCenter.DialogueFinished -= OnDialogueFinished;
     }
 
     private bool _inScreenView;
+    private bool _inDialogue;
 
     private void Start()
     {
         // 初始为幕后视角（与 CameraController.Start 一致）
         _inScreenView = false;
+        _inDialogue = FindFirstObjectByType<DialogueUI>(FindObjectsInactive.Include) != null;
         Apply();
     }
 
@@ -42,11 +46,17 @@ public class SpawnMenuControl : MonoBehaviour
         Apply();
     }
 
+    private void OnDialogueFinished()
+    {
+        _inDialogue = false;
+        Apply();
+    }
+
     private void Apply()
     {
         if (spawnMenu == null) return;
-        // 幕后显示、幕前隐藏；mainCamera 若指定，再叠加它的 enabled 状态
-        bool show = !_inScreenView && (mainCamera == null || mainCamera.enabled);
+        // 幕后显示、幕前隐藏；开场对话未结束时保持隐藏
+        bool show = !_inScreenView && !_inDialogue && (mainCamera == null || mainCamera.enabled);
         spawnMenu.SetActive(show);
     }
 }

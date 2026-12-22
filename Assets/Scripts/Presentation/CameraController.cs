@@ -38,25 +38,15 @@ public class CameraController : MonoBehaviour, ISceneRoot, IRenderTicked
         screenCam.enabled = false;
     }
 
-    public void RenderTick(float deltaTime)
+    public void RenderTick(float deltaTime, in InputSnapshot input)
     {
-        if (!isSwitching && TabPressed())
+        if (!isSwitching && input.TabPressed)
         {
             if (!inScreenView)
                 StartCoroutine(FlyIntoScreen());
             else
                 StartCoroutine(FlyBack());
         }
-    }
-
-    bool TabPressed()
-    {
-#if ENABLE_INPUT_SYSTEM
-        return UnityEngine.InputSystem.Keyboard.current != null
-            && UnityEngine.InputSystem.Keyboard.current.tabKey.wasPressedThisFrame;
-#else
-        return Input.GetKeyDown(KeyCode.Tab);
-#endif
     }
 
     IEnumerator FlyIntoScreen()

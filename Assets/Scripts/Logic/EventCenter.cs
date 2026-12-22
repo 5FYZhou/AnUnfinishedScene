@@ -31,5 +31,19 @@ namespace Unfinished.Logic
         {
             SpawnCastByIndex?.Invoke(index);
         }
+
+        public static event Action<bool> InputEnabledChanged;
+
+        public static void CallInputEnabledChanged(bool enabled)
+        {
+            InputEnabledChanged?.Invoke(enabled);
+        }
+
+        public static event Action DialogueFinished;
+
+        public static void CallDialogueFinished()
+        {
+            DialogueFinished?.Invoke();
+        }
     }
 }

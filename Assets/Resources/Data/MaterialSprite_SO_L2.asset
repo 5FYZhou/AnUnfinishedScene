@@ -17,63 +17,79 @@ MonoBehaviour:
     sprite: {fileID: -8840402791867162321, guid: 6cb666497be9fdc47a1e244c9bd886e0, type: 3}
     isTrigger: 0
     tag: Untagged
+    orderInLayer: 0
   - name: L2_Plank
     sprite: {fileID: 21300000, guid: 9246175616cf497478495e1d2f9ba620, type: 3}
     isTrigger: 0
     tag: Untagged
+    orderInLayer: 0
   - name: Rack_Color
     sprite: {fileID: 21300000, guid: 1fe7794748893354dbb62d2c1cd5cd44, type: 3}
     isTrigger: 0
     tag: Untagged
+    orderInLayer: 0
   - name: L2_Rack
     sprite: {fileID: 21300000, guid: 1fe7794748893354dbb62d2c1cd5cd44, type: 3}
     isTrigger: 0
     tag: Untagged
+    orderInLayer: 0
   - name: Vat_Color
     sprite: {fileID: 21300000, guid: 92dc24dc1ed1cad4dbac69e52b3c0b8e, type: 3}
     isTrigger: 0
     tag: Untagged
+    orderInLayer: 0
   - name: L2_Vat
     sprite: {fileID: 21300000, guid: 92dc24dc1ed1cad4dbac69e52b3c0b8e, type: 3}
     isTrigger: 0
     tag: Untagged
+    orderInLayer: 0
   - name: BG2_01_CloudFar
     sprite: {fileID: -5121017496122132142, guid: b39de986ffb9c264aacfddf1ab85c5fe, type: 3}
     isTrigger: 1
     tag: Untagged
+    orderInLayer: 0
   - name: BG2_02_CloudWest
     sprite: {fileID: -7093612909294303743, guid: 168d71d076cc82746b963ea52eaf434b, type: 3}
     isTrigger: 1
     tag: Untagged
+    orderInLayer: 0
   - name: BG2_03_CloudEast
     sprite: {fileID: 6539791686622789611, guid: 6fa08220b88ce4849b8b0dfab60b8ccb, type: 3}
     isTrigger: 1
     tag: Untagged
+    orderInLayer: 0
   - name: BG2_04_FarBamboo
     sprite: {fileID: 7795706444907932919, guid: 5b94b76d681b5c842b780775eda1b988, type: 3}
     isTrigger: 1
     tag: Untagged
+    orderInLayer: 1
   - name: BG2_05_Wall
     sprite: {fileID: 4496951754714317523, guid: 083cd42d04a9b794c9894052cf8d2d23, type: 3}
     isTrigger: 1
     tag: Untagged
+    orderInLayer: 0
   - name: BG2_06_Bamboo
     sprite: {fileID: -1218318285488172579, guid: 6bdeaf2d11090a74985577e54bc96c95, type: 3}
     isTrigger: 1
     tag: Untagged
+    orderInLayer: 1
   - name: BG2_07_LeftBank
     sprite: {fileID: 3126738051807264612, guid: 6e486db77010b4740a4cf518554cb9c2, type: 3}
     isTrigger: 0
     tag: Untagged
+    orderInLayer: 2
   - name: BG2_08_RightBank
     sprite: {fileID: -8843434828608841594, guid: 9d247a55f80ea094f87ef1754ab33779, type: 3}
     isTrigger: 0
     tag: Untagged
+    orderInLayer: 2
   - name: BG2_09_Grass
     sprite: {fileID: -8268180612670984929, guid: 9dd5bbd84a2aeb44bac6091ec930718a, type: 3}
     isTrigger: 1
     tag: Untagged
+    orderInLayer: 2
   - name: BG2_10_Goal
     sprite: {fileID: -6354162683297233188, guid: b96eaf1b315170d43843ce3059421457, type: 3}
     isTrigger: 1
     tag: Door
+    orderInLayer: 2

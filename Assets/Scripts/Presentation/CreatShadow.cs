@@ -113,7 +113,7 @@ public class CreatShadow : MonoBehaviour
 
                         Quaternion rot = r.gameObject.transform.rotation;
                         r.gameObject.transform.rotation = initialRot;
-                        Create2DItem(pair.sprite, shadowPos + offset, targetName, r.gameObject, angle, pair.isTrigger, pair.tag);
+                        Create2DItem(pair, shadowPos + offset, targetName, r.gameObject, angle);
                         r.gameObject.transform.rotation = rot;
                     }
                     break;
@@ -130,8 +130,12 @@ public class CreatShadow : MonoBehaviour
         return goName.Contains(pair.name);
     }
 
-    private void Create2DItem(Sprite sprite, Vector3 position, string sourceName, GameObject parentObj, float angle, bool isTrigger, string shadowTag)
+    private void Create2DItem(MaterialSpritePair pair, Vector3 position, string sourceName, GameObject parentObj, float angle)
     {
+        Sprite sprite = pair.sprite;
+        bool isTrigger = pair.isTrigger;
+        string shadowTag = pair.tag;
+
         GameObject go = new GameObject("2D_" + sourceName);
         if (parent) go.transform.SetParent(parent);
 
@@ -141,6 +145,7 @@ public class CreatShadow : MonoBehaviour
 
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite = sprite;
+        sr.sortingOrder = pair.orderInLayer;
         //皮影戏：幕前观众看到的影子应是幕后(灯侧)看皮影的左右镜像。
         //SpriteRenderer 默认把原图正面朝幕前相机显示，与幕后看到的皮影同向，
         //故水平翻转一次，恢复"幕后麦穗朝左 -> 幕前影子麦穗朝右"的镜像关系。

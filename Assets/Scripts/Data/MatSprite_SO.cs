@@ -22,6 +22,8 @@ public class MaterialSpritePair
     [Tooltip("生成的影子 Tag，默认 Untagged")]
     [TagSelector]
     public string tag = "Untagged";
+    [Tooltip("生成影子的 Order in Layer，越大越靠前")]
+    public int orderInLayer = 0;
 }
 
 public class TagSelectorAttribute : PropertyAttribute

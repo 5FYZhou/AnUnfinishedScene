@@ -10,93 +10,62 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bbdff2f40cc9a4f4aa2918f02fbb953f, type: 3}
-  m_Name: MaterialSprite_SO
+  m_Name: MaterialSprite_SO_L2
   m_EditorClassIdentifier: 
   pairs:
-  - name: 01_Courtyard_Wall
-    sprite: {fileID: 5584400058189166827, guid: 98d51a5f322b80942b50febda859507b, type: 3}
-    isTrigger: 1
-  - name: 02_Left_Ground
-    sprite: {fileID: 7426965523747721130, guid: 4afd77089ccdcb1429fd74448fe0aabb, type: 3}
-    isTrigger: 0
-  - name: 03_Right_Ground
-    sprite: {fileID: -1190515413067389045, guid: f5be0c65a1a7fe44e86ba9a80899c21c, type: 3}
-    isTrigger: 0
-  - name: 04_High_Platform
-    sprite: {fileID: 1009239243136350948, guid: 41433d0c8562e5a498b2de7660f9ad83, type: 3}
-    isTrigger: 0
-  - name: 05_Millet_Goal
-    sprite: {fileID: 8579429561544604052, guid: 39df00d668a92694fa47f4459331a62f, type: 3}
-    isTrigger: 1
-  - name: 06_Grass_Stones
-    sprite: {fileID: 473562912257001426, guid: cee9784019d8d5548b0a5f7a50cb61c9, type: 3}
-    isTrigger: 1
   - name: Plank_Color
     sprite: {fileID: -8840402791867162321, guid: 6cb666497be9fdc47a1e244c9bd886e0, type: 3}
     isTrigger: 0
-  - name: Stone_Color
-    sprite: {fileID: 8075421422375361916, guid: ba589ee4de0d3624c9b18477b8b50f14, type: 3}
-    isTrigger: 0
+    tag: Untagged
   - name: L2_Plank
-    sprite: {fileID: 21300000, guid: 9246175616cf497478495e1d2f9ba620, type: 3}
+    sprite: {fileID: -8840402791867162321, guid: 9246175616cf497478495e1d2f9ba620, type: 3}
     isTrigger: 0
+    tag: Untagged
   - name: Rack_Color
     sprite: {fileID: 6306957004166062636, guid: 1fe7794748893354dbb62d2c1cd5cd44, type: 3}
     isTrigger: 0
+    tag: Untagged
   - name: Vat_Color
     sprite: {fileID: 5983331164100842621, guid: 92dc24dc1ed1cad4dbac69e52b3c0b8e, type: 3}
     isTrigger: 0
-  - name: L3_Plank
-    sprite: {fileID: 21300000, guid: 9e10540e146bd0f4c825bafcae2fde12, type: 3}
-    isTrigger: 0
+    tag: Untagged
   - name: BG2_01_CloudFar
     sprite: {fileID: -5121017496122132142, guid: b39de986ffb9c264aacfddf1ab85c5fe, type: 3}
     isTrigger: 1
+    tag: Untagged
   - name: BG2_02_CloudWest
     sprite: {fileID: -7093612909294303743, guid: 168d71d076cc82746b963ea52eaf434b, type: 3}
     isTrigger: 1
+    tag: Untagged
   - name: BG2_03_CloudEast
     sprite: {fileID: 6539791686622789611, guid: 6fa08220b88ce4849b8b0dfab60b8ccb, type: 3}
     isTrigger: 1
+    tag: Untagged
   - name: BG2_04_FarBamboo
     sprite: {fileID: 7795706444907932919, guid: 5b94b76d681b5c842b780775eda1b988, type: 3}
     isTrigger: 1
+    tag: Untagged
   - name: BG2_05_Wall
     sprite: {fileID: 4496951754714317523, guid: 083cd42d04a9b794c9894052cf8d2d23, type: 3}
     isTrigger: 1
+    tag: Untagged
   - name: BG2_06_Bamboo
     sprite: {fileID: -1218318285488172579, guid: 6bdeaf2d11090a74985577e54bc96c95, type: 3}
     isTrigger: 1
+    tag: Untagged
   - name: BG2_07_LeftBank
     sprite: {fileID: 3126738051807264612, guid: 6e486db77010b4740a4cf518554cb9c2, type: 3}
     isTrigger: 0
+    tag: Untagged
   - name: BG2_08_RightBank
     sprite: {fileID: -8843434828608841594, guid: 9d247a55f80ea094f87ef1754ab33779, type: 3}
     isTrigger: 0
+    tag: Untagged
   - name: BG2_09_Grass
     sprite: {fileID: -8268180612670984929, guid: 9dd5bbd84a2aeb44bac6091ec930718a, type: 3}
     isTrigger: 1
+    tag: Untagged
   - name: BG2_10_Goal
     sprite: {fileID: -6354162683297233188, guid: b96eaf1b315170d43843ce3059421457, type: 3}
     isTrigger: 1
-  - name: BG3_01_Mountains
-    sprite: {fileID: 6999945250456358707, guid: 1b008a00e067e2a4eb021044dc9076db, type: 3}
-    isTrigger: 1
-  - name: BG3_02_Town
-    sprite: {fileID: -838943191143399662, guid: ba7570d84090b1440af20ef732b45d59, type: 3}
-    isTrigger: 1
-  - name: BG3_03_Pine
-    sprite: {fileID: -7258193087949110373, guid: 68f5c016a7e892e47ac5b7b6efe238c8, type: 3}
-    isTrigger: 1
-  - name: BG3_04_Bank
-    sprite: {fileID: 2163392453274742574, guid: e2d41ec2a8bae76418a60537e3310b7c, type: 3}
-    isTrigger: 0
-  - name: BG3_05_Dais
-    sprite: {fileID: 1109111555414094904, guid: ebcbb4f486ee17f4595efabfe4d08243, type: 3}
-    isTrigger: 0
-  - name: BG3_06_Grass
-    sprite: {fileID: 5247181936313023861, guid: 485c6c655fc456745a9e587d27714bbf, type: 3}
-    isTrigger: 1
-  - name: BG3_07_Rooster
-    sprite: {fileID: 2268815927729947301, guid: 201d0db0999c8224880df574d05bf003, type: 3}
-    isTrigger: 1
+    tag: Untagged

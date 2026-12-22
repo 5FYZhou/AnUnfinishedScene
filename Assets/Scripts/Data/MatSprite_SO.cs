@@ -19,5 +19,12 @@ public class MaterialSpritePair
     public Sprite sprite;
     [Tooltip("生成的影子碰撞体是否为触发器")]
     public bool isTrigger = false;
+    [Tooltip("生成的影子 Tag，默认 Untagged")]
+    [TagSelector]
+    public string tag = "Untagged";
+}
+
+public class TagSelectorAttribute : PropertyAttribute
+{
 }
 }

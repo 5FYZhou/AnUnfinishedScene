@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbdff2f40cc9a4f4aa2918f02fbb953f, type: 3}
+  m_Name: MaterialSprite_SO_L3
+  m_EditorClassIdentifier: 
+  pairs:
+  - name: Plank_Color
+    sprite: {fileID: -8840402791867162321, guid: 6cb666497be9fdc47a1e244c9bd886e0, type: 3}
+    isTrigger: 0
+    tag: Untagged
+  - name: L3_Plank
+    sprite: {fileID: -8840402791867162321, guid: 9e10540e146bd0f4c825bafcae2fde12, type: 3}
+    isTrigger: 0
+    tag: Untagged
+  - name: BG3_01_Mountains
+    sprite: {fileID: 6999945250456358707, guid: 1b008a00e067e2a4eb021044dc9076db, type: 3}
+    isTrigger: 1
+    tag: Untagged
+  - name: BG3_02_Town
+    sprite: {fileID: -838943191143399662, guid: ba7570d84090b1440af20ef732b45d59, type: 3}
+    isTrigger: 1
+    tag: Untagged
+  - name: BG3_03_Pine
+    sprite: {fileID: -7258193087949110373, guid: 68f5c016a7e892e47ac5b7b6efe238c8, type: 3}
+    isTrigger: 1
+    tag: Untagged
+  - name: BG3_04_Bank
+    sprite: {fileID: 2163392453274742574, guid: e2d41ec2a8bae76418a60537e3310b7c, type: 3}
+    isTrigger: 0
+    tag: Untagged
+  - name: BG3_05_Dais
+    sprite: {fileID: 1109111555414094904, guid: ebcbb4f486ee17f4595efabfe4d08243, type: 3}
+    isTrigger: 0
+    tag: Untagged
+  - name: BG3_06_Grass
+    sprite: {fileID: 5247181936313023861, guid: 485c6c655fc456745a9e587d27714bbf, type: 3}
+    isTrigger: 1
+    tag: Untagged
+  - name: BG3_07_Rooster
+    sprite: {fileID: 2268815927729947301, guid: 201d0db0999c8224880df574d05bf003, type: 3}
+    isTrigger: 1
+    tag: Untagged

@@ -37,6 +37,24 @@ public class playerMove : MonoBehaviour, ISceneRoot, IRenderTicked
     private Vector3 initPos;
     private Camera mainCam;
 
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other != null && other.CompareTag("Door"))
+            TryEnterDoor();
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (collision != null && collision.collider.CompareTag("Door"))
+            TryEnterDoor();
+    }
+
+    private void TryEnterDoor()
+    {
+        if (GameRoot.Instance.RequestNextLevel())
+            DisableInput();
+    }
+
     public void EnableInput()
     {
         canMove = true;

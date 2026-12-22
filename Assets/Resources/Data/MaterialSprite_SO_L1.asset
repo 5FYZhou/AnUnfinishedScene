@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbdff2f40cc9a4f4aa2918f02fbb953f, type: 3}
+  m_Name: MaterialSprite_SO_L1
+  m_EditorClassIdentifier: 
+  pairs:
+  - name: 01_Courtyard_Wall
+    sprite: {fileID: 5584400058189166827, guid: 98d51a5f322b80942b50febda859507b, type: 3}
+    isTrigger: 1
+    tag: Untagged
+  - name: 02_Left_Ground
+    sprite: {fileID: 7426965523747721130, guid: 4afd77089ccdcb1429fd74448fe0aabb, type: 3}
+    isTrigger: 0
+    tag: Untagged
+  - name: 03_Right_Ground
+    sprite: {fileID: -1190515413067389045, guid: f5be0c65a1a7fe44e86ba9a80899c21c, type: 3}
+    isTrigger: 0
+    tag: Untagged
+  - name: 04_High_Platform
+    sprite: {fileID: 1009239243136350948, guid: 41433d0c8562e5a498b2de7660f9ad83, type: 3}
+    isTrigger: 0
+    tag: Untagged
+  - name: 05_Millet_Goal
+    sprite: {fileID: 8579429561544604052, guid: 39df00d668a92694fa47f4459331a62f, type: 3}
+    isTrigger: 1
+    tag: Door
+  - name: 06_Grass_Stones
+    sprite: {fileID: 473562912257001426, guid: cee9784019d8d5548b0a5f7a50cb61c9, type: 3}
+    isTrigger: 1
+    tag: Untagged
+  - name: Plank_Color
+    sprite: {fileID: -8840402791867162321, guid: 6cb666497be9fdc47a1e244c9bd886e0, type: 3}
+    isTrigger: 0
+    tag: Untagged
+  - name: Stone_Color
+    sprite: {fileID: 8075421422375361916, guid: ba589ee4de0d3624c9b18477b8b50f14, type: 3}
+    isTrigger: 0
+    tag: Untagged

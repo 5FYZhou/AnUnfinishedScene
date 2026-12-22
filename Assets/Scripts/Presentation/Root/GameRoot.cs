@@ -12,6 +12,8 @@ namespace Unfinished.Presentation.Root
         private readonly List<ISceneRoot> _sceneRoots = new();
         private readonly List<ISceneRoot> _pendingAttach = new();
 
+        private SceneTransition _sceneTransition;
+
         protected override void Awake()
         {
             base.Awake();
@@ -22,6 +24,13 @@ namespace Unfinished.Presentation.Root
                 enabled = false;
                 return;
             }
+
+            _sceneTransition = SceneTransition.CreatePersistent();
+        }
+
+        public bool RequestNextLevel()
+        {
+            return _sceneTransition != null && _sceneTransition.RequestNextLevel();
         }
 
         private void OnDisable()

@@ -25,7 +25,6 @@ namespace Unfinished.Logic
             TouchDoor?.Invoke();
         }
 
-        /// <summary>UI 点击皮影图标：参数是 CastSpawn_SO 中条目的索引</summary>
         public static event Action<int> SpawnCastByIndex;
 
         public static void CallSpawnCastByIndex(int index)

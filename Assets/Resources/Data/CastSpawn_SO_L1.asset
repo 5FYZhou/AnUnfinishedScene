@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20496c77804b476bad0fd0fa097805a1, type: 3}
+  m_Name: CastSpawn_SO_L1
+  m_EditorClassIdentifier: 
+  casts:
+  - castName: Plank_Color
+    prefab: {fileID: 100000, guid: e4062e3a43a34001b4799cde5ec3ffa6, type: 3}
+    icon: {fileID: -8840402791867162321, guid: 6cb666497be9fdc47a1e244c9bd886e0, type: 3}
+    isMovable: 1
+    tag: Untagged
+    scaleXYZ: {x: 0.20000002, y: 0.7863707, z: 0.024902003}
+    initPosition: {x: 12.391, y: -3.491, z: 4.249}
+    BorderXY: {x: 4, y: 2.2}
+    BorderZ: {x: 0.6, y: 2}
+  - castName: Stone_Color
+    prefab: {fileID: 100000, guid: 424e26bfd7584efbb2d5dd26a7c51a4c, type: 3}
+    icon: {fileID: 8075421422375361916, guid: ba589ee4de0d3624c9b18477b8b50f14, type: 3}
+    isMovable: 1
+    tag: Untagged
+    scaleXYZ: {x: 0.1, y: 0.5199316, z: 0.044540986}
+    initPosition: {x: 10.915, y: -3.176, z: 4.408}
+    BorderXY: {x: 4, y: 2.2}
+    BorderZ: {x: 1.5, y: 3}

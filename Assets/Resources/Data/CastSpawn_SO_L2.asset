@@ -10,27 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 20496c77804b476bad0fd0fa097805a1, type: 3}
-  m_Name: CastSpawn_SO
+  m_Name: CastSpawn_SO_L2
   m_EditorClassIdentifier: 
   casts:
-  - castName: Plank_Color
-    prefab: {fileID: 100000, guid: e4062e3a43a34001b4799cde5ec3ffa6, type: 3}
-    icon: {fileID: -8840402791867162321, guid: 6cb666497be9fdc47a1e244c9bd886e0, type: 3}
-    isMovable: 1
-    tag: Untagged
-    scaleXYZ: {x: 0.20000002, y: 0.7863707, z: 0.024902003}
-    initPosition: {x: 12.391, y: -3.491, z: 4.249}
-    BorderXY: {x: 4, y: 2.2}
-    BorderZ: {x: 0.6, y: 2}
-  - castName: Stone_Color
-    prefab: {fileID: 100000, guid: 424e26bfd7584efbb2d5dd26a7c51a4c, type: 3}
-    icon: {fileID: 8075421422375361916, guid: ba589ee4de0d3624c9b18477b8b50f14, type: 3}
-    isMovable: 1
-    tag: Untagged
-    scaleXYZ: {x: 0.1, y: 0.5199316, z: 0.044540986}
-    initPosition: {x: 10.915, y: -3.176, z: 4.408}
-    BorderXY: {x: 4, y: 2.2}
-    BorderZ: {x: 1.5, y: 3}
   - castName: L2_Plank
     prefab: {fileID: 100000, guid: bdc2b85283d24b898b21a49d74572e97, type: 3}
     icon: {fileID: 21300000, guid: 9246175616cf497478495e1d2f9ba620, type: 3}
@@ -56,14 +38,5 @@ MonoBehaviour:
     tag: Untagged
     scaleXYZ: {x: 0.186, y: 0.7863707, z: 0.154666667}
     initPosition: {x: 14.05, y: -3.15, z: 4.4}
-    BorderXY: {x: 4, y: 2.2}
-    BorderZ: {x: 0.6, y: 2}
-  - castName: L3_Plank
-    prefab: {fileID: 100000, guid: 38720017827b4ed2901ccdf9d31cb0a2, type: 3}
-    icon: {fileID: 21300000, guid: 9e10540e146bd0f4c825bafcae2fde12, type: 3}
-    isMovable: 1
-    tag: Untagged
-    scaleXYZ: {x: 0.259666667, y: 0.7863707, z: 0.037}
-    initPosition: {x: 12.391, y: -3.491, z: 4.249}
     BorderXY: {x: 4, y: 2.2}
     BorderZ: {x: 0.6, y: 2}

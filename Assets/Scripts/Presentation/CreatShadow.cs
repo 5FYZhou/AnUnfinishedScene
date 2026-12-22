@@ -113,7 +113,7 @@ public class CreatShadow : MonoBehaviour
 
                         Quaternion rot = r.gameObject.transform.rotation;
                         r.gameObject.transform.rotation = initialRot;
-                        Create2DItem(pair.sprite, shadowPos + offset, targetName, r.gameObject, angle, pair.isTrigger);
+                        Create2DItem(pair.sprite, shadowPos + offset, targetName, r.gameObject, angle, pair.isTrigger, pair.tag);
                         r.gameObject.transform.rotation = rot;
                     }
                     break;
@@ -130,7 +130,7 @@ public class CreatShadow : MonoBehaviour
         return goName.Contains(pair.name);
     }
 
-    private void Create2DItem(Sprite sprite, Vector3 position, string sourceName, GameObject parentObj, float angle, bool isTrigger)
+    private void Create2DItem(Sprite sprite, Vector3 position, string sourceName, GameObject parentObj, float angle, bool isTrigger, string shadowTag)
     {
         GameObject go = new GameObject("2D_" + sourceName);
         if (parent) go.transform.SetParent(parent);
@@ -155,7 +155,7 @@ public class CreatShadow : MonoBehaviour
         }
 
         ApplySpriteScale(sr, parentObj);
-        ApplyCollider(go, parentObj, isTrigger);
+        ApplyCollider(go, isTrigger, shadowTag);
 
         shadows.Add(go, parentObj);
     }
@@ -319,11 +319,21 @@ public class CreatShadow : MonoBehaviour
     }
 
     //只给影子加一个多边形碰撞体，不再生成 player / key / door 相关逻辑
-    private void ApplyCollider(GameObject go, GameObject parentObj, bool isTrigger)
+    private void ApplyCollider(GameObject go, bool isTrigger, string shadowTag)
     {
         var collider = go.AddComponent<BoxCollider2D>();
         collider.isTrigger = isTrigger;
-        go.tag = parentObj.tag;
+
+        string tag = string.IsNullOrEmpty(shadowTag) ? "Untagged" : shadowTag;
+        try
+        {
+            go.tag = tag;
+        }
+        catch (UnityException)
+        {
+            Debug.LogWarning($"CreatShadow: Tag \"{tag}\" 不存在，影子改用 Untagged", go);
+            go.tag = "Untagged";
+        }
     }
 
     #region 缩放

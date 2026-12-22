@@ -1,0 +1,18 @@
+{
+    "name": "Unfinished.Editor",
+    "rootNamespace": "Unfinished.Editor",
+    "references": [
+        "Unfinished.Data"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

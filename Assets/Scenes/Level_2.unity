@@ -9530,7 +9530,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 010aaab91f976be44a65015dd7b120b7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  database: {fileID: 11400000, guid: 0f07ff575da510146bf528e3a6fcdeee, type: 2}
+  database: {fileID: 11400000, guid: 02ad9dafc26c406ab855f3d86e323dec, type: 2}
   curtain: {fileID: 1900000002}
   parent: {fileID: 1900000005}
   offset: {x: 0, y: 0, z: 0.1}
@@ -9627,7 +9627,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5ead6da4fa848218fc4cbbf96e38cec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  config: {fileID: 11400000, guid: 102da0a6842e46048eb540f4170a288e, type: 2}
+  config: {fileID: 11400000, guid: 6975d47b8a1a4050a98b37ba23d90bfc, type: 2}
   iconPrefab: {fileID: 100000, guid: 75d9fdb989114fe6aa54c99c6f5ac0f7, type: 3}
   iconTag: icon
 --- !u!114 &1900000203
@@ -10345,7 +10345,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dff1b0026e274109a9a2f9197834dbfe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  config: {fileID: 11400000, guid: 102da0a6842e46048eb540f4170a288e, type: 2}
+  config: {fileID: 11400000, guid: 6975d47b8a1a4050a98b37ba23d90bfc, type: 2}
   spawnParent: {fileID: 1797066028}
 --- !u!43 &1919034467
 Mesh:

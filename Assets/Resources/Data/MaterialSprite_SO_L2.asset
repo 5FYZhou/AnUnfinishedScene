@@ -17,32 +17,32 @@ MonoBehaviour:
     sprite: {fileID: -8840402791867162321, guid: 6cb666497be9fdc47a1e244c9bd886e0, type: 3}
     isTrigger: 0
     tag: Untagged
-    orderInLayer: 0
+    orderInLayer: 5
   - name: L2_Plank
     sprite: {fileID: 21300000, guid: 9246175616cf497478495e1d2f9ba620, type: 3}
     isTrigger: 0
     tag: Untagged
-    orderInLayer: 0
+    orderInLayer: 5
   - name: Rack_Color
     sprite: {fileID: 21300000, guid: 1fe7794748893354dbb62d2c1cd5cd44, type: 3}
     isTrigger: 0
     tag: Untagged
-    orderInLayer: 0
+    orderInLayer: 5
   - name: L2_Rack
     sprite: {fileID: 21300000, guid: 1fe7794748893354dbb62d2c1cd5cd44, type: 3}
     isTrigger: 0
     tag: Untagged
-    orderInLayer: 0
+    orderInLayer: 5
   - name: Vat_Color
     sprite: {fileID: 21300000, guid: 92dc24dc1ed1cad4dbac69e52b3c0b8e, type: 3}
     isTrigger: 0
     tag: Untagged
-    orderInLayer: 0
+    orderInLayer: 5
   - name: L2_Vat
     sprite: {fileID: 21300000, guid: 92dc24dc1ed1cad4dbac69e52b3c0b8e, type: 3}
     isTrigger: 0
     tag: Untagged
-    orderInLayer: 0
+    orderInLayer: 5
   - name: BG2_01_CloudFar
     sprite: {fileID: -5121017496122132142, guid: b39de986ffb9c264aacfddf1ab85c5fe, type: 3}
     isTrigger: 1

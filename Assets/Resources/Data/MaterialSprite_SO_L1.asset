@@ -47,12 +47,12 @@ MonoBehaviour:
     sprite: {fileID: -8840402791867162321, guid: 6cb666497be9fdc47a1e244c9bd886e0, type: 3}
     isTrigger: 0
     tag: Untagged
-    orderInLayer: 0
+    orderInLayer: 5
   - name: Stone_Color
     sprite: {fileID: 8075421422375361916, guid: ba589ee4de0d3624c9b18477b8b50f14, type: 3}
     isTrigger: 0
     tag: Untagged
-    orderInLayer: 0
+    orderInLayer: 5
   - name: 05_Wall
     sprite: {fileID: 4496951754714317523, guid: 083cd42d04a9b794c9894052cf8d2d23, type: 3}
     isTrigger: 1

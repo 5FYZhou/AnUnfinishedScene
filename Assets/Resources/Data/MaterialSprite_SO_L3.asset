@@ -17,12 +17,12 @@ MonoBehaviour:
     sprite: {fileID: -8840402791867162321, guid: 6cb666497be9fdc47a1e244c9bd886e0, type: 3}
     isTrigger: 0
     tag: Untagged
-    orderInLayer: 0
+    orderInLayer: 5
   - name: L3_Plank
     sprite: {fileID: 21300000, guid: 9e10540e146bd0f4c825bafcae2fde12, type: 3}
     isTrigger: 0
     tag: Untagged
-    orderInLayer: 0
+    orderInLayer: 5
   - name: BG3_01_Mountains
     sprite: {fileID: 6999945250456358707, guid: 1b008a00e067e2a4eb021044dc9076db, type: 3}
     isTrigger: 1

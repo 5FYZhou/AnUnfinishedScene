@@ -20,6 +20,7 @@ public class Movable : MonoBehaviour
     public bool MOVABLE ;
     private Renderer rend;
     private List<Renderer> childRenderers = new List<Renderer>();
+    private List<int> colorPropIds = new List<int>();
     private List<Color> originalColors = new List<Color>();
 
     public Vector3 InitPos { get => initPos; set => initPos = value; }
@@ -33,46 +34,57 @@ public class Movable : MonoBehaviour
 
     public void Highlight()
     {
-        foreach (Renderer childRend in childRenderers)
+        for (int i = 0; i < childRenderers.Count; i++)
         {
-            updateColors(childRend, highlightColor);
+            updateColors(childRenderers[i], colorPropIds[i], highlightColor);
         }
     }
     public void ClearHighlight()
     {
         for(int i = 0; i < childRenderers.Count; i++)
         {
-            updateColors(childRenderers[i], originalColors[i]);
+            updateColors(childRenderers[i], colorPropIds[i], originalColors[i]);
         }          
     }
-    void updateColors(Renderer render,Color realColor)
+    void updateColors(Renderer render, int propId, Color realColor)
     {
         if (render == null) return;
         MaterialPropertyBlock propBlock = new MaterialPropertyBlock();
         render.GetPropertyBlock(propBlock);
-       propBlock.SetColor("_baseColor", realColor);
+        propBlock.SetColor(propId, realColor);
         render.SetPropertyBlock(propBlock);
     }
     void GetAllRenderers()
     {
         childRenderers.Clear();
-        // 添加自身的Renderer
-        if (rend != null)
-        {
-            childRenderers.Add(rend);
-            originalColors.Add(rend.material.GetColor("_baseColor"));
-        }
+        colorPropIds.Clear();
+        originalColors.Clear();
 
-        // 添加所有子物体的Renderer
+        if (rend != null)
+            AddRenderer(rend);
+
         Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
         foreach (Renderer renderer in renderers)
         {
-            if (renderer != rend) // 跳过自身（如果已经添加过）
-            {
-                childRenderers.Add(renderer);
-                originalColors.Add(renderer.material.GetColor("_baseColor"));
-            }
+            if (renderer != rend)
+                AddRenderer(renderer);
         }
+    }
+
+    void AddRenderer(Renderer renderer)
+    {
+        if (renderer == null) return;
+        Material mat = renderer.sharedMaterial;
+        if (mat == null) return;
+
+        string propName = null;
+        if (mat.HasProperty("_BaseColor")) propName = "_BaseColor";
+        else if (mat.HasProperty("_baseColor")) propName = "_baseColor";
+        if (propName == null) return;
+
+        childRenderers.Add(renderer);
+        colorPropIds.Add(Shader.PropertyToID(propName));
+        originalColors.Add(mat.GetColor(propName));
     }
 
 

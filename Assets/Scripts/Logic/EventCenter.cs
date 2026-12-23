@@ -45,5 +45,31 @@ namespace Unfinished.Logic
         {
             DialogueFinished?.Invoke();
         }
+
+        public readonly struct CastIconEntry
+        {
+            public string Name { get; }
+            public string IconPath { get; }
+
+            public CastIconEntry(string name, string iconPath)
+            {
+                Name = name;
+                IconPath = iconPath;
+            }
+        }
+
+        public static event Action RequestCastIconPaths;
+
+        public static void CallRequestCastIconPaths()
+        {
+            RequestCastIconPaths?.Invoke();
+        }
+
+        public static event Action<CastIconEntry[]> CastIconPathsProvided;
+
+        public static void CallCastIconPathsProvided(CastIconEntry[] entries)
+        {
+            CastIconPathsProvided?.Invoke(entries);
+        }
     }
 }

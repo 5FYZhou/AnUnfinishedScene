@@ -24,8 +24,8 @@ public class CastSpawnPair
     [Tooltip("要生成的皮影预制体（Resources 路径由 prefab 自身决定，这里直接引用）")]
     public GameObject prefab;
 
-    [Tooltip("UI 图标；留空则运行时从 prefab 材质的主贴图尝试取图")]
-    public Sprite icon;
+    [Tooltip("UI 图标的 Resources 相对路径（不含 Assets/Resources/ 与扩展名）；Multiple 贴图用 #子图名 指定子 sprite，留空则不加载图标")]
+    public string iconPath;
 
     [Tooltip("是否可由 Movable 拖动")]
     public bool isMovable = true;

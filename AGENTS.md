@@ -150,13 +150,14 @@ pwsh Tools/compile-gate.ps1
    由用户在 Inspector 里拖到组件字段（`CreatShadow.database`、`CastIconList.config` / `CastSpawner.config`、  
    `DialogueUI.dialogue`）。
    - 归程序管辖：影子贴图/碰撞/排序、可放置皮影的 prefab/图标/边界/初始位置、对话文本。
+   - 图标以 `Resources` 相对路径配置（`Multiple` 贴图用 `#子图名` 指定子 sprite），由 `CastIconList` 按需 `Resources.Load`。
    - 编辑器内实时生效，无需重编译；**所有调参数值只许落在 SO 里，不许散成代码里的魔法常量**。
    - 新增参数：先加字段 + 中文 `Tooltip` + `[Min]` / `[Range]` 约束，再在 asset 上调；  
      `Tooltip` 里写清**单位与量纲**和**边界**（0 表示什么），这是消费侧唯一能读到的契约。
 2. **逻辑层只读不写 SO**：`Logic` 严禁在运行时改 SO 字段（会污染编辑器里的资产）。
 3. **资源按需加载**：`Assets/Resources/Data/` 只放配置 SO，**不许**往里塞预制体；  
-   预制体与材质由用户在场景 / SO 里直接引用（AI 不写装配脚本，见 §3）；**严禁**在启动时全量预加载所有 Prefab / Material，  
-   也别为了省事把资源路径硬编码进逻辑层。
+   预制体与材质由用户在场景 / SO 里直接引用（AI 不写装配脚本，见 §3），图标等按需加载资源可在 SO 里配 `Resources` 相对路径；  
+   **严禁**在启动时全量预加载所有 Prefab / Material，也别为了省事把资源路径硬编码进逻辑层。
 4. **接口防腐**：上层只依赖下层暴露的稳定接口，底层实现换签名时**由实现侧吸收**，不许把改动推到调用方；  
    当前跨组件协作以 `EventCenter` 与 Inspector 注入为主，暂无独立接口防腐层。
 5. **策划案（`Docs/策划案/**`）只读**：那是设计意图的正本，**严禁修改、改名、删除**（见 §3）。  

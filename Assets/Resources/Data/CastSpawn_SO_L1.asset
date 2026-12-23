@@ -15,7 +15,7 @@ MonoBehaviour:
   casts:
   - castName: Plank_Color
     prefab: {fileID: 100000, guid: e4062e3a43a34001b4799cde5ec3ffa6, type: 3}
-    icon: {fileID: -8840402791867162321, guid: 6cb666497be9fdc47a1e244c9bd886e0, type: 3}
+    iconPath: Sprite/Level01_Sunlight/Plank&Stone/Plank_Color
     isMovable: 1
     tag: Untagged
     scaleXYZ: {x: 0.20000002, y: 0.7863707, z: 0.024902003}
@@ -24,7 +24,7 @@ MonoBehaviour:
     BorderZ: {x: 0.6, y: 2}
   - castName: Stone_Color
     prefab: {fileID: 100000, guid: 424e26bfd7584efbb2d5dd26a7c51a4c, type: 3}
-    icon: {fileID: 8075421422375361916, guid: ba589ee4de0d3624c9b18477b8b50f14, type: 3}
+    iconPath: Sprite/Level01_Sunlight/Plank&Stone/Stone_Color
     isMovable: 1
     tag: Untagged
     scaleXYZ: {x: 0.1, y: 0.5199316, z: 0.044540986}

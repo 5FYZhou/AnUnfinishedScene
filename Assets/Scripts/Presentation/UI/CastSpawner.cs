@@ -19,11 +19,30 @@ public class CastSpawner : MonoBehaviour
     private void OnEnable()
     {
         EventCenter.SpawnCastByIndex += OnSpawnRequested;
+        EventCenter.RequestCastIconPaths += OnRequestCastIconPaths;
     }
 
     private void OnDisable()
     {
         EventCenter.SpawnCastByIndex -= OnSpawnRequested;
+        EventCenter.RequestCastIconPaths -= OnRequestCastIconPaths;
+    }
+
+    private void OnRequestCastIconPaths()
+    {
+        if (config == null)
+        {
+            Debug.LogError("CastSpawner: 未设置皮影配置表 CastSpawn_SO");
+            return;
+        }
+
+        var entries = new EventCenter.CastIconEntry[config.casts.Count];
+        for (int i = 0; i < entries.Length; i++)
+        {
+            CastSpawnPair info = config.casts[i];
+            entries[i] = new EventCenter.CastIconEntry(info.castName, info.iconPath);
+        }
+        EventCenter.CallCastIconPathsProvided(entries);
     }
 
     private void OnSpawnRequested(int index)

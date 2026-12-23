@@ -17,17 +17,6 @@ public class CreatShadow : MonoBehaviour
     public LayerMask curtainLayer;
     public Quaternion initialRot;
 
-    [Header("影子透明度")]
-    [Tooltip("影子按离幕布距离改透明度的总开关；关闭后所有影子保持原透明度")]
-    public bool enableShadowAlpha = true;
-    [Tooltip("离幕布在这个距离以内影子完全不透明")]
-    public float opaqueDistanceZ = 0.5f;
-    [Tooltip("最远投影位置相对幕布的 z 偏移 n：最远投影位置 = 幕布 z + n（当前场景光源在幕布 -z 侧，n 填负数）")]
-    public float farthestOffsetZ = -3f;
-    [Tooltip("最远投影位置处的影子透明度")]
-    [Range(0f, 1f)]
-    public float minShadowAlpha = 0.2f;
-
     [Header("公鸡出生")]
     [Tooltip("运行时生成的公鸡预制体")]
     public GameObject playerPre;
@@ -151,14 +140,6 @@ public class CreatShadow : MonoBehaviour
         //故水平翻转一次，恢复"幕后麦穗朝左 -> 幕前影子麦穗朝右"的镜像关系。
         sr.flipX = true;
 
-        //皮影离幕布越远，影子透明度越低（总开关关闭时不改透明度）
-        if (enableShadowAlpha)
-        {
-            Color color = sr.color;
-            color.a = GetShadowAlpha(parentObj.transform.position);
-            sr.color = color;
-        }
-
         ApplySpriteScale(sr, parentObj);
         ApplyCollider(go, isTrigger, shadowTag);
 
@@ -179,61 +160,7 @@ public class CreatShadow : MonoBehaviour
         shadows.Clear();
     }
 
-    //在 z 轴上按皮影离幕布的距离计算透明度：
-    //距离 <= opaqueDistanceZ 时完全不透明，之后到最远投影位置(z=curtain.z+n)之间线性插值到 minShadowAlpha
-    private float GetShadowAlpha(Vector3 casterPos)
-    {
-        float maxDistance = Mathf.Abs(farthestOffsetZ);
-        if (curtain == null || maxDistance <= opaqueDistanceZ)
-            return 1f;
-
-        float distance = Mathf.Abs(casterPos.z - curtain.transform.position.z);
-        float t = Mathf.InverseLerp(opaqueDistanceZ, maxDistance, distance);
-        return Mathf.Lerp(1f, minShadowAlpha, t);
-    }
-
 #if UNITY_EDITOR
-    //编辑器下可视化透明度插值范围：幕布 -> 全不透明边界 -> 最远投影位置（幕布 z + n）
-    private void DrawAlphaRangeGizmo()
-    {
-        if (curtain == null) return;
-
-        Vector3 curtainPos = curtain.transform.position;
-        float sign = farthestOffsetZ < 0f ? -1f : 1f;
-        Vector3 opaquePos = curtainPos + Vector3.forward * (sign * Mathf.Min(opaqueDistanceZ, Mathf.Abs(farthestOffsetZ)));
-        Vector3 farPos = curtainPos + Vector3.forward * farthestOffsetZ;
-
-        //总开关关闭时不绘制任何透明度相关内容
-        if (!enableShadowAlpha)
-            return;
-
-        //幕布到全不透明边界：始终不透明
-        Gizmos.color = Color.white;
-        Gizmos.DrawLine(curtainPos, opaquePos);
-
-        //全不透明边界到最远投影位置：线性变淡
-        const int segments = 12;
-        for (int i = 0; i < segments; i++)
-        {
-            float t0 = i / (float)segments;
-            float t1 = (i + 1) / (float)segments;
-            Color c = Color.white;
-            c.a = Mathf.Lerp(1f, minShadowAlpha, (t0 + t1) * 0.5f);
-            Gizmos.color = c;
-            Gizmos.DrawLine(Vector3.Lerp(opaquePos, farPos, t0), Vector3.Lerp(opaquePos, farPos, t1));
-        }
-
-        Gizmos.color = Color.white;
-        Gizmos.DrawWireSphere(curtainPos, 0.12f);
-        Gizmos.DrawWireSphere(opaquePos, 0.1f);
-        Gizmos.color = new Color(1f, 1f, 1f, minShadowAlpha);
-        Gizmos.DrawWireSphere(farPos, 0.12f);
-
-        UnityEditor.Handles.Label(curtainPos + Vector3.up * 0.25f, "幕布 α=1");
-        UnityEditor.Handles.Label(opaquePos + Vector3.up * 0.25f, $"不透明边界 α=1 ({opaqueDistanceZ:0.00})");
-        UnityEditor.Handles.Label(farPos + Vector3.up * 0.25f, $"最远投影位置 α={minShadowAlpha:0.00}");
-    }
-
     //编辑器下预览公鸡出生点；地面检测射线由 playerMove 画在公鸡自身上。
     //播放时不再画静态射线，避免公鸡移动后射线留在出生点造成"不跟随"的错觉。
     private void DrawBirthPointGizmo()
@@ -270,7 +197,6 @@ public class CreatShadow : MonoBehaviour
     //编辑器下可视化从光源射向各投影物并落到幕布上的射线
     private void OnDrawGizmos()
     {
-        DrawAlphaRangeGizmo();
         DrawBirthPointGizmo();
 
         if (spotLight == null || curtain == null || database == null || database.pairs == null)

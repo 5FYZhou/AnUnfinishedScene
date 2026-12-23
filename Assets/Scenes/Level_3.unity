@@ -6245,7 +6245,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5ead6da4fa848218fc4cbbf96e38cec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  config: {fileID: 11400000, guid: 102da0a6842e46048eb540f4170a288e, type: 2}
+  config: {fileID: 11400000, guid: c8c627c1bb4c4398a86fa032d4f6477e, type: 2}
   iconPrefab: {fileID: 100000, guid: 75d9fdb989114fe6aa54c99c6f5ac0f7, type: 3}
   iconTag: icon
 --- !u!114 &1156593027
@@ -6514,7 +6514,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 561df26eda730da47aa8cd7e8d6f0126, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unfinished.Presentation::Unfinished.Presentation.UI.DialogueUI
-  dialogue: {fileID: 11400000, guid: 2707ab83e87576340a31d95eb547d989, type: 2}
+  dialogue: {fileID: 11400000, guid: f66c0d00f0972e14ab197c09a1a85a45, type: 2}
   textComponent: {fileID: 255641206}
   dialogueRoot: {fileID: 2084592405}
   charsPerSecond: 30

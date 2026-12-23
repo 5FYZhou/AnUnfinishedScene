@@ -5,13 +5,14 @@
 > `Docs/工程/注释规范.md` 是本文件 §7 的展开细则（预算口径、命令、反例对照）：两者冲突时**以本文件为准**，  
 > 它只许细化、不许放宽 §7 的红线。
 >
-> **状态**：本宪章与 `Tools/` 门禁从 CogworkDancers 工程迁入，2026-12-17 已完成首次改造：  
-> 保留的脚本已迁入 5 个 asmdef 对应目录、命名空间统一为 `Unfinished.*`、`GameRoot` 收敛唯一 `Update`。  
-> 两份基线已于同日封印（`d4e2dfb`）。孤儿脚本按可达性删除，需要时从 git 或 CogworkDancers 找回。
+> **状态**：本宪章与 `Tools/` 门禁从 CogworkDancers 工程迁入，2026-12-17 完成首次改造；  
+> 2026-12-24 按 `Refactoring_Plan.md` P0 完成纠偏：脚本迁入 6 个 asmdef、命名空间统一为 `Unfinished.*`、  
+> `GameRoot` 收敛唯一 `Update` / `FixedUpdate`，两份基线按当前 23 个手写 `.cs` 重封（`00ff082`）。  
+> 孤儿脚本按可达性删除，需要时从 git 或 CogworkDancers 找回。
 
-工程底盘：Unity **6000.3.24f1**（Unity 6）、**2D** + URP 17.3、Input System 1.20、**5 个 asmdef**  
-（`Unfinished.Foundation` / `Unfinished.Data` / `Unfinished.Logic` / `Unfinished.Presentation` / `Unfinished.Generated`，  
-程序集边界由编译器兜底；命名空间根为 `Unfinished.`）。编辑器工具程序集 `Unfinished.EditorTools` 见 §3。
+工程底盘：Unity **6000.3.24f1**（Unity 6）、**2D** + URP 17.3、Input System 1.20、**6 个 asmdef**  
+（`Unfinished.Foundation` / `Unfinished.Data` / `Unfinished.Logic` / `Unfinished.Presentation` / `Unfinished.Generated` / `Unfinished.Editor`，  
+程序集边界由编译器兜底；命名空间根为 `Unfinished.`）。编辑器工具程序集 `Unfinished.Editor` 见 §3。
 
 项目形态：**个人开发**。没有策划 / 美术交接流程、没有测试、没人 review —— 本文件与 `Tools/` 两个门禁脚本  
 就是唯一的把关人，所以门禁必须自己跑、结论必须自己认。
@@ -27,14 +28,14 @@ pwsh Tools/compile-gate.ps1
 ```
 
 - **通过判据**：**0 error**（每个 asmdef 一个程序集，逐个编到 0 error）。
-- **警告基线**：记在 `Tools/compile-gate.json`，2026-12-17 已封印（`sealedAt: d4e2dfb`），当前**空表**。
+- **警告基线**：记在 `Tools/compile-gate.json`，2026-12-24 重封（`sealedAt: 00ff082`），当前**空表**。
   - **新增任何 warning 视为不合规**，不许用 `#pragma warning disable` 掩盖。
   - `MSB3277`（`System.Net.Http` 版本冲突）来自引擎自带的 netstandard shim，与代码无关，不作为判据。
 - 为什么不能裸 `dotnet build`：csproj 的 `<Compile>` 清单只由 Unity 重新生成，新增/改名文件后它就是过期的，  
   裸 build 会**漏编**（门是绿的、编辑器里一片红）。门禁现场按 asmdef 重扫文件表，生成  
   `Temp/compile-gate/<程序集名>.csproj` 再编，并顺带验 §2 的越层与 §5 的"只有 GameRoot 有 Update / FixedUpdate"。
-- 当前实测（2026-12-17）：5 个程序集、9 个 `.cs`（`Presentation` 6 / `Foundation` 1 / `Data` 1 / `Logic` 1，  
-  `Generated` 的生成物不计入门禁），**0 error / 0 warning**。
+- 当前实测（2026-12-24）：6 个程序集、24 个 `.cs`（`Presentation` 15 / `Logic` 3 / `Data` 3 / `Editor` 1 /  
+  `Foundation` 1 / `Generated` 1；`Generated` 的生成物不计入注释预算），**0 error / 0 warning**。
 - 编辑器内编译同样必须 0 error；两者不一致时以编辑器为准并回头查出原因。
 
 ---
@@ -50,10 +51,10 @@ pwsh Tools/compile-gate.ps1
     [Unfinished.Logic]       ← 纯业务逻辑/状态机/移动账本/输入快照（严禁碰场景）
               │
               ▼
-    [Unfinished.Data]        ← 调参 SO（CharacterConfig / PlayerConfig）与纯数值定义
+    [Unfinished.Data]        ← 配置 SO（MatSprite_SO / CastSpawn_SO / Dialogue_SO）与纯数值定义
               │
               ▼
-  [Unfinished.Foundation]    ← 纯地基：Singleton/Require/StateMachine，谁都能引它
+  [Unfinished.Foundation]    ← 纯地基：Singleton，谁都能引它
 ```
 
 物理目录与命名空间严格对齐：`Assets/Scripts/{Foundation,Data,Logic,Presentation}/**` ↔ `Unfinished.{Foundation,Data,Logic,Presentation}.**`。
@@ -65,6 +66,7 @@ pwsh Tools/compile-gate.ps1
 | `Unfinished.Logic`        | `Scripts/Logic/`        | `Unfinished.Foundation`、`Unfinished.Data`   |
 | `Unfinished.Generated`    | `Scripts/Generated/`    | `Unity.InputSystem`（叶子层，谁都能引它，它不引任何人） |
 | `Unfinished.Presentation` | `Scripts/Presentation/` | 上面四个 + `Unity.InputSystem`            |
+| `Unfinished.Editor`       | `Scripts/Editor/`       | `Unfinished.Data`（`includePlatforms = Editor`） |
 
 ### 🔴 边界由编译器兜底，但 asmdef 的 references 不是
 
@@ -72,17 +74,17 @@ pwsh Tools/compile-gate.ps1
 唯一还能自己骗自己的地方是 **references 本身**：给 `Unfinished.Logic.asmdef` 加上 `Unfinished.Presentation`，  
 编译器照样通过，分层却已经破了。所以：
 
-- **不许为了让某段代码编过而给下层加反向引用**。真正需要的是把能力下沉成接口（`IStateMove` / `IMoveMotor` 那套），  
-  或者在 `Presentation` 里做适配，而不是拆掉边界。
+- **不许为了让某段代码编过而给下层加反向引用**。真正需要的是把能力下沉成在 `Logic` 定义、由 `Presentation`  
+  实现的接口，或者在 `Presentation` 里做适配，而不是拆掉边界。
 - `compile-gate.ps1` 按「asmdef 所在目录 → 层序」查 references 方向，越层直接 FAIL，别指望没人看。
 - 新 `.cs` 必须落在某个 asmdef 目录下。游离在外的文件会掉进 `Assembly-CSharp`，等于整层边界作废，门禁 FAIL。
 - **asmdef 是源码**（要提交、要 review）；`*.csproj` / `*.sln` 是 Unity 的产物（见 §3），两者别混。
 
 > **不许**建"一键建场景物体"的编辑器工具（原 `CogworkDancers` 工程的 `PlayerSceneSetup` / `EnemySceneSetup` /  
 > `SceneSetupUtil` 即因违反 §3 而废弃，本项目不继承它们）。以后真要写编辑器工具，  
-> 只许写**只读**的（Inspector 绘制、Gizmos、查询菜单），程序集 `Unfinished.EditorTools` 按四层方向新建：  
+> 只许写**只读**的（Inspector 绘制、Gizmos、查询菜单），放 `Assets/Scripts/Editor/`（`Unfinished.Editor`）：  
 > `includePlatforms = Editor`，references 只引真正用到的那几层，**不许**顺手引 `Unfinished.Presentation`。  
-> **不许**再建任何改场景 / 预制体的工具，见 §3「场景归你，AI 不写装配脚本」。
+> 当前该程序集仅有 `TagSelectorDrawer.cs`（无命名空间，待 P2-4 补）。**不许**再建任何改场景 / 预制体的工具，见 §3「场景归你，AI 不写装配脚本」。
 
 ### 🔴 目录与 `.meta` 归 Unity 管，AI 只碰 `.cs`
 
@@ -93,11 +95,12 @@ pwsh Tools/compile-gate.ps1
 
 ### 🔴 逻辑层纯净度纪律 (`Logic/`)
 
+当前内容：`EventCenter.cs`（静态事件总线）、`SceneName.cs`（关卡名常量）、`Input/InputSnapshot.cs`（输入快照）。
+
 - **严禁**继承 `MonoBehaviour`。
 - **严禁**触碰场景对象（`GameObject`、`Transform`、`Component`、`Rigidbody`、`Collider`）。
-- **严禁**直接读 `Time.time` / `Time.deltaTime`：时间与 Δt 必须走 `LogicContext.GameTime`（`now` / `deltaTime`）注入。
-- 只允许 `Vector3`、`Mathf` 等纯值类型，以及 `CharacterConfig` 这类纯数据 SO；  
-  表现层能力一律通过接口（`IStateMove`、`IMoveMotor`、`IHurtView`）消费。
+- **严禁**直接读 `Time.time` / `Time.deltaTime`：时间与 Δt 由 `GameRoot` 逐帧注入（`RenderTick` / `FixedTick`）。
+- 只允许 `Vector3`、`Mathf` 等纯值类型与纯数据定义；表现层能力若需跨层消费，在 `Logic` 定义接口、由 `Presentation` 实现。
 
 ---
 
@@ -134,27 +137,28 @@ pwsh Tools/compile-gate.ps1
 - 不许用 `[MenuItem]` 包一层偷偷改场景；也不许 `EditorSceneManager.SaveScene`、`PrefabUtility.SaveAsPrefabAsset`、  
   `Undo.*` 这类写操作，`ExecuteMenuItem("GameObject/…")` 同样算——那等于让 AI 替用户点菜单。
 - **只读**的编辑器工具仍允许：自定义 Inspector 只画不改、`OnDrawGizmos` 调试、菜单里只查不写。  
-  真需要时按 §2 重建 `Assets/Scripts/Editor/` + `Unfinished.EditorTools.asmdef`。
+  现有 `Assets/Scripts/Editor/` + `Unfinished.Editor.asmdef` 即按此口径使用。
 - 运行时的装配走代码（`GameRoot` 注册场景根 → `Attach` 里建逻辑），不靠编辑器脚本预烤进场景。
 
 ---
 
 ## 4. 数据、调参与表现权责边界 (Data vs SO)
 
-1. **调参 SO**：`Assets/Scripts/Data/CharacterConfig.cs`（抽象基类，玩家与敌人共用）+  
-   `Assets/Scripts/Data/PlayerConfig.cs`、`EnemyConfig.cs`（子类）；资产在 `Assets/Resources/Data/`  
-   （`PlayerConfig.asset` / `EnemyConfig.asset`），由用户在 Inspector 里拖到组件的 `config` 字段；  
-   没连上时代码会 `CreateInstance` 造一份默认值并打 warning。
-   - 归程序管辖：移动/加减速/转向、外部速度衰减、重力与升降速上限、生命与受击参数都在这里。
-   - 编辑器内实时生效，无需重编译；**所有手感数值只许落在这里，不许散成代码里的魔法常量**。
+1. **配置 SO**：`Assets/Scripts/Data/` 下三份——`MatSprite_SO.cs`（影子贴图映射 `MaterialSpritePair`）、  
+   `CastSpawn_SO.cs`（可放置皮影表 `CastSpawnPair`）、`Dialogue_SO.cs`（开场对话文本）；资产在  
+   `Assets/Resources/Data/`（`MaterialSprite_SO_L1~L3`、`CastSpawn_SO_L1~L3`、`Dialogue_SO_1~3`，共 9 个），  
+   由用户在 Inspector 里拖到组件字段（`CreatShadow.database`、`CastIconList.config` / `CastSpawner.config`、  
+   `DialogueUI.dialogue`）。
+   - 归程序管辖：影子贴图/碰撞/排序、可放置皮影的 prefab/图标/边界/初始位置、对话文本。
+   - 编辑器内实时生效，无需重编译；**所有调参数值只许落在 SO 里，不许散成代码里的魔法常量**。
    - 新增参数：先加字段 + 中文 `Tooltip` + `[Min]` / `[Range]` 约束，再在 asset 上调；  
-     `Tooltip` 里写清**单位与量纲**（速度 / 加速度 / 秒 / 倍率）**和边界**（0 表示什么），这是逻辑层唯一能读到的契约。
-2. **逻辑层只读不写 SO**：`Logic` 消费 `CharacterConfig` 的字段，**严禁**在运行时改它（会污染编辑器里的资产）。
-3. **资源按需加载**：`Assets/Resources/Data/` 只放松散的调参 SO（`PlayerConfig` / `EnemyConfig`），**不许**往里塞预制体；  
-   预制体与材质由用户在场景里直接引用（AI 不写装配脚本，见 §3）；**严禁**在启动时全量预加载所有 Prefab / Material，  
+     `Tooltip` 里写清**单位与量纲**和**边界**（0 表示什么），这是消费侧唯一能读到的契约。
+2. **逻辑层只读不写 SO**：`Logic` 严禁在运行时改 SO 字段（会污染编辑器里的资产）。
+3. **资源按需加载**：`Assets/Resources/Data/` 只放配置 SO，**不许**往里塞预制体；  
+   预制体与材质由用户在场景 / SO 里直接引用（AI 不写装配脚本，见 §3）；**严禁**在启动时全量预加载所有 Prefab / Material，  
    也别为了省事把资源路径硬编码进逻辑层。
-4. **接口防腐**：上层只依赖 `IStateMove` / `IMoveMotor` / `IHurtView` 等接口，底层实现换签名时**由实现侧吸收**，  
-   不许把改动推到调用方。
+4. **接口防腐**：上层只依赖下层暴露的稳定接口，底层实现换签名时**由实现侧吸收**，不许把改动推到调用方；  
+   当前跨组件协作以 `EventCenter` 与 Inspector 注入为主，暂无独立接口防腐层。
 5. **策划案（`Docs/策划案/**`）只读**：那是设计意图的正本，**严禁修改、改名、删除**（见 §3）。  
    代码是实现、策划案是目标；不一致说明还没做到，把差异与取舍写进 `Docs/说明/` 的 `.md`，不要回写策划案。
 
@@ -165,8 +169,9 @@ pwsh Tools/compile-gate.ps1
 - **唯一真单例**：全工程仅 `GameRoot` 为真单例（`Singleton<T>` + `DontDestroyOnLoad`）。  
   任何需要全局访问的服务挂到它上面，不许再开第二个单例。
 - **驱动入口唯一**：
-  - **严禁**在业务组件中私自编写 `Update()` / `FixedUpdate()`（当前全工程只有 `GameRoot` 有 `Update()`；`FixedUpdate()` 已删除，
-    固定步由 `Update()` 内的累加器驱动 `RunStep()`，`Physics.Simulate` 只在那里调一次；  
+  - **严禁**在业务组件中私自编写 `Update()` / `FixedUpdate()`（当前全工程只有 `GameRoot` 有这两个方法：  
+    `Update()` 先 `AttachPending()`，再 `_inputProvider.Tick()` 取 `RenderSnapshot`，以 `Time.unscaledDeltaTime` 分发 `IRenderTicked.RenderTick`；  
+    `FixedUpdate()` 同样先 `AttachPending()`，经 `BeginStep()` / `Snapshot` / `EndStep()` 以 `Time.fixedDeltaTime` 分发 `IPhysicsTicked.FixedTick`；  
     `compile-gate.ps1` 的 `$driverAllow` 只放行 `Presentation/Root/GameRoot.cs`）。
 - **场景根**：实现 `ISceneRoot` 并声明 `Order`（`SceneOrder.Entry` / `Player` / `World`），  
   自己向 `GameRoot.RegisterSceneRoot` 注册、在 `OnDisable` 注销。
@@ -175,15 +180,16 @@ pwsh Tools/compile-gate.ps1
   - 单个根抛异常不许拖垮其余根（`GameRoot` 会 `LogException` 后继续）。
   - 同 `Order` 按注册先后，因为插入用的是**稳定插入**而不是 `List.Sort`（`Sort` 不稳定会换位）。
   - `Attach` 前被销毁的根走 Unity 伪 null 判定，别用 `== null` 直接判接口引用。
-- **UI 尚未接入**：当前没有 `UIMgr`。接入时由它统一持有常驻层，  
-  场景内**严禁**放置 `Canvas`、`EventSystem`、第二个 `AudioListener`、额外 UI 摄像机。
+- **UI 已接入（无 `UIMgr`）**：三关场景内各有一套 `Canvas` + `EventSystem`（`DialogueUI`、`CastIconList`、  
+  `SpawnMenuControl` 等）；常驻全屏转场黑幕由 `TransitionMask` 在运行时自建 Canvas。  
+  **严禁**再新增第二个 `AudioListener` 或额外 UI 摄像机；将来引入 `UIMgr` 时由其统一持有常驻层。
 
 ---
 
 ## 6. 高性能与 2D 避坑铁律 (0 GC & Guardrails)
 
 1. **热路径 0 GC (Hot-Path 0 GC)**：  
-   在 `FixedTick`、`RenderTick`、`State.Tick`、`BeginStep` / `Commit`、`OnTriggerEnter2D`、`TakeDamage` 等每帧或高频调用链中：
+   在 `FixedTick`、`RenderTick`、`AttachPending`、`BeginStep` / `EndStep`、`OnTriggerEnter2D` 等每帧或高频调用链中：
    - **严禁** LINQ。
    - **严禁**闭包分配与匿名 lambda（改用静态委托或成员方法）。
    - **严禁**每帧 `new List` / `new T[]` / `ToArray()`（用类字段复用或 Scratch 缓冲；仅在"确实有新增项"这种一次性分支里允许）。
@@ -197,8 +203,8 @@ pwsh Tools/compile-gate.ps1
      命中缓冲由调用方给，扫完逐条比 `distance` 取最近（不排序、不分配），不许调返回数组的 `OverlapAll` / 非 `NonAlloc` 版本。
    - 过滤用 `LayerMask`，**不许**每帧比较 `tag` 字符串。
    - 改碰撞体尺寸（`size` / `radius`）等于让物理重算接触，**差值视为没变就别写**，白改会引入小扰动。
-3. **表现不碰逻辑**：颜色 / 缩放 / 调试绘制只在 `Presentation` 层做；逻辑层通过 `IHurtView` 之类的接口表达意图，  
-   不许让 `Logic` 直接改 `Renderer` 或 `Material`。
+3. **表现不碰逻辑**：颜色 / 缩放 / 调试绘制只在 `Presentation` 层做；  
+   不许让 `Logic` 直接改 `Renderer`、`Material` 或场景对象。
 
 ---
 
@@ -228,7 +234,7 @@ pwsh Tools/compile-gate.ps1
    不许"顺手把红线改成合法"。
 6. **改注释 == 改代码**：同样要过编译门。清理注释时不许顺手改代码 token、缩进、  
    字符串字面量（`[Tooltip("…")]` / `[Header("…")]` 里的中文**是代码**）、行尾风格或 BOM。
-7. **当前基线**：2026-12-17 首次封印（`comment-budget.json`：`sealedAt: d4e2dfb`），9 个手写文件、1,679 注释字符。  
+7. **当前基线**：2026-12-24 重封（`comment-budget.json`：`sealedAt: 00ff082`），23 个手写文件、3,164 注释字符。  
    动过的文件注释字符数不得超上表登记值；新文件走默认上限 `max(8.0 × 代码行, 250)`。数字口径见规范 §5.2。  
    `tagAllow` 为**空表**——任何白名单外标签都是直接 FAIL，没有"不新增即可"的缓冲。  
    `[Tooltip]` / `[Header]` 的规矩单独一套（规范 §4.8：写单位与边界、不复述字段名），且不计入注释预算。
@@ -247,7 +253,7 @@ pwsh Tools/compile-gate.ps1
 - [ ] 5\. 热路径无堆内存分配（0 GC），没有新增 `Update` / `FixedUpdate`。
 - [ ] 6\. `pwsh Tools/comment-lint.ps1` → `LINT OK`（预算不超、无新增白名单外标签）；改了注释再加  
   `-Mode verify -Base <上一个已验收提交>` → `VERIFY PASS`。
-- [ ] 7\. `pwsh Tools/compile-gate.ps1` → `GATE OK`（5 个程序集 0 error、警告不超基线、无新增越层 / 游离文件 / 驱动违规）。  
+- [ ] 7\. `pwsh Tools/compile-gate.ps1` → `GATE OK`（6 个程序集 0 error、警告不超基线、无新增越层 / 游离文件 / 驱动违规）。  
   裸 `dotnet build` 只能算等价下限：它不按 asmdef 重扫文件表，新文件可能被漏编。
 - [ ] 8\. 若写了测试：按 §9 放在 `Assets/Tests/Runtime/Editor/`、**中文 + `Test`** 命名；  
   写完后**没有自己跑测试、没有动编辑器进程**。
@@ -282,7 +288,7 @@ pwsh Tools/compile-gate.ps1
     若用例没出现在 Test Runner 里，**报告现象**，不要自己去改 asmdef 的 `references` 或工程设置。
 - **红灯处置**：先判断是实现错了还是测试写错了。前者的修复只在 `Assets/Scripts`；  
   **严禁**为了让灯变绿去放宽断言、改用 `[Ignore]`、跳过用例或改基线数字。
-- **门禁暂不覆盖测试**：`Assets/Tests/` 还不存在，`compile-gate.ps1` 当前编的是 `Assets/Scripts` 下那 5 个 asmdef；  
+- **门禁暂不覆盖测试**：`Assets/Tests/` 还不存在，`compile-gate.ps1` 当前编的是 `Assets/Scripts` 下那 6 个 asmdef；  
   `comment-lint.ps1` 只管 `Assets/Scripts/**`。将来建了测试程序集，门禁会按 asmdef 自动接管编译，  
   但注释预算仍要手动把新目录加进 `comment-lint.ps1` 的覆盖面。
 
@@ -290,8 +296,8 @@ pwsh Tools/compile-gate.ps1
 
 ## 10. 事件命名规范 (Event Naming)
 
-本工程**目前还没有 `EventBus`**（跨层通信走 `ISceneRoot` / 接口注入）。  
-将来引入 `EventBus<T>` 时，事件类型只许下面两种，别的一律不许造：
+本工程**目前还没有 `EventBus<T>`**：跨层通信走静态 `EventCenter`（`Logic/EventCenter.cs`，6 组事件）与  
+`ISceneRoot` / 接口注入。现有 `EventCenter` 事件名暂保留，下面两条只许在引入 `EventBus<T>` 或改名事件时适用：
 
 | 类别             | 语义                                 | 命名                           | 实例                                    |
 | -------------- | ---------------------------------- | ---------------------------- | ------------------------------------- |

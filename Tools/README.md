@@ -1,8 +1,8 @@
 # Tools · 工程门禁
 
-> 状态：门禁从 CogworkDancers 工程迁入，判据已本地化为 `Unfinished.*` 命名空间 + 五层 asmdef + `GameRoot` 单例。
-> 2026-12-17 已按 `AGENTS.md` 完成首次改造并封印两份基线（`sealedAt: d4e2dfb`）：
-> 5 个程序集、9 个手写 `.cs`，编译 0 error / 0 warning，注释 1,679 字符。日常改动照本页命令跑即可。
+> 状态：门禁从 CogworkDancers 工程迁入，判据已本地化为 `Unfinished.*` 命名空间 + 四层 asmdef（另含 Generated / Editor）+ `GameRoot` 单例。
+> 2026-12-24 按 `AGENTS.md` 重封两份基线（`sealedAt: 00ff082`）：
+> 6 个程序集、23 个手写 `.cs`，编译 0 error / 0 warning，注释 3,164 字符。日常改动照本页命令跑即可。
 
 两个脚本、两份基线。**都在 `Assets/` 外运行，不参与编译**（不在任何 asmdef 目录下，不会进任何程序集）。
 
@@ -40,7 +40,7 @@ pwsh Tools/compile-gate.ps1 -Seal                # 修好存量偏差后重新�
 
 ## compile-gate 怎么判边界
 
-五个 asmdef（`Foundation` / `Data` / `Logic` / `Presentation` / `Generated`）各编成一个程序集，
+六个 asmdef（`Foundation` / `Data` / `Logic` / `Presentation` / `Generated` / `Editor`）各编成一个程序集，
 程序集之间的引用按 asmdef 的 `references` 连。于是**越层引用编译器自己就拦了**：
 `Foundation` 里 `using Unfinished.Logic` 会直接报"找不到类型/命名空间"。
 

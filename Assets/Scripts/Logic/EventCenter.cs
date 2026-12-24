@@ -4,13 +4,6 @@ namespace Unfinished.Logic
 {
     public static class EventCenter
     {
-        public static event Action<bool> ChangeCamera;
-
-        public static void CallChangeCamera(bool isScreen)
-        {
-            ChangeCamera?.Invoke(isScreen);
-        }
-
         public static event Action<string> GetKey;
 
         public static void CallGetKey(string keyName)
@@ -32,18 +25,25 @@ namespace Unfinished.Logic
             SpawnCastByIndex?.Invoke(index);
         }
 
-        public static event Action<bool> InputEnabledChanged;
-
-        public static void CallInputEnabledChanged(bool enabled)
+        public readonly struct GameStateFlags
         {
-            InputEnabledChanged?.Invoke(enabled);
+            public bool GameplayInputEnabled { get; }
+            public bool SubmitEnabled { get; }
+            public bool IsPaused { get; }
+
+            public GameStateFlags(bool gameplayInputEnabled, bool submitEnabled, bool isPaused)
+            {
+                GameplayInputEnabled = gameplayInputEnabled;
+                SubmitEnabled = submitEnabled;
+                IsPaused = isPaused;
+            }
         }
 
-        public static event Action DialogueFinished;
+        public static event Action<GameState, GameStateFlags> GameStateChanged;
 
-        public static void CallDialogueFinished()
+        public static void CallGameStateChanged(GameState state, GameStateFlags flags)
         {
-            DialogueFinished?.Invoke();
+            GameStateChanged?.Invoke(state, flags);
         }
 
         public readonly struct CastIconEntry

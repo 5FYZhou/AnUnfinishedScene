@@ -44,12 +44,12 @@ MonoBehaviour:
     tag: Untagged
     orderInLayer: 0
   - name: Plank_Color
-    sprite: {fileID: -8840402791867162321, guid: 6cb666497be9fdc47a1e244c9bd886e0, type: 3}
+    sprite: {fileID: 21300000, guid: 6cb666497be9fdc47a1e244c9bd886e0, type: 3}
     isTrigger: 0
     tag: Untagged
     orderInLayer: 5
   - name: Stone_Color
-    sprite: {fileID: 8075421422375361916, guid: ba589ee4de0d3624c9b18477b8b50f14, type: 3}
+    sprite: {fileID: 21300000, guid: ba589ee4de0d3624c9b18477b8b50f14, type: 3}
     isTrigger: 0
     tag: Untagged
     orderInLayer: 5

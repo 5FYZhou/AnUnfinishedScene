@@ -16,6 +16,9 @@ namespace Unfinished.Presentation.Root
 
         private SceneTransition _sceneTransition;
         private InputProvider _inputProvider;
+        private GameManager _gameManager;
+
+        public GameManager GameManager => _gameManager;
 
         protected override void Awake()
         {
@@ -28,6 +31,7 @@ namespace Unfinished.Presentation.Root
                 return;
             }
 
+            _gameManager = new GameManager();
             _inputProvider = new InputProvider();
             _inputProvider.Init();
             _sceneTransition = SceneTransition.CreatePersistent();
@@ -44,6 +48,7 @@ namespace Unfinished.Presentation.Root
             _pendingAttach.Clear();
             _inputProvider?.Dispose();
             _inputProvider = null;
+            _gameManager = null;
         }
 
         /// <summary>注册场景根：重复是 no-op，真正的装配推到驱动帧统一做</summary>

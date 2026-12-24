@@ -1,5 +1,7 @@
 # Project_Overview — 项目结构与脚本职责总览
 
+> **已封印（2026-12-23）**：本文为当日现状快照，内容不再修改。
+
 > 分析基准：当前工作区 `AnUnfinishedScene` 的实际代码与场景/预制体序列化数据（2026-12-23）。
 > 本文仅做现状记录，不提出改动方案；评估与建议见 `Design_Review.md`、`Refactoring_Plan.md`。
 > 所有结论以 `.cs` 源码行号及 `.unity` / `.prefab` / `.asset` 中的实际引用为依据。

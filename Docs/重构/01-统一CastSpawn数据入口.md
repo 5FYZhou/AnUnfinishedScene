@@ -192,8 +192,7 @@ Unity 只拦截消息回调（`Awake` / `Start` / `OnEnable` /
 `Update` / `OnDisable` / `OnTriggerEnter2D` 等引擎分发的魔术方法），
 不拦截普通 C# API 调用（`Instantiate` / `GetComponent` /
 `Resources.Load`）。因此 `Attach` 调 `Rebuild` 可行，
-但需对 `GetComponentInChildren<Image>(true)` 显式包含非激活对象，
-或把创建按钮推迟到激活后。
+三处 API 均可正常执行（详见 Q1-追问 3 的事后核实修正）。
 拆分「存数据 + 激活后创建」同样可行，
 代价是把生命周期拆到两层、增加认知负荷。
 「非激活对象上的 C# 委托仍可被静态事件触发」的反例判断正确，
@@ -206,17 +205,35 @@ Unity 只拦截消息回调（`Awake` / `Start` / `OnEnable` /
 「1. Instantiate 失败 2. 失败 3. 失败；为什么不清楚」
 （带提示重判）「1. Unity 消息回调 我想会的；2. inactive 跟随父物体；3. 是 false，意味着找不到 inactive 的 icon」
 
-**参考回答**：门控原理同 Q1-追问 2，不赘述。逐条结论：
+**参考回答**（2026-12-24 事后核实修正；当场回答有误，
+以下为查证 Unity 官方文档与预制体结构后的结论）：
+门控原理同 Q1-追问 2，不赘述。逐条结论：
 1. `Instantiate(iconPrefab, transform)` 成功，
    新 `icon` 随父级处于非激活状态；
-2. `icon.GetComponent<CastIconButton>()` 成功，直接查组件表；
-3. `icon.GetComponentInChildren<Image>()` 返回 null，
-   默认 `includeInactive = false` 且 `icon` 自身非激活。
+2. `icon.GetComponent<CastIconButton>()` 成功，直接查组件表，
+   不检查激活状态；
+3. `icon.GetComponentInChildren<Image>()` 同样成功，
+   返回 `Image` 组件。
 
-实际后果是 `if (image != null)` 静默跳过，
-图标保留 prefab 默认图且不触发 `LogError`。
+第 3 条依据：`Component.GetComponentInChildren`
+（Unity 6000.0）原文说明「Only active child GameObjects are
+included in the search, unless you call the method with the
+`includeInactive` parameter set to true... The GameObject on
+which the method is called is always searched regardless of
+this parameter.」；而 `Assets/Resources/prefab/CastIcon.prefab`
+的 `m_Children: []`，`Image` 就挂在图标根节点自身。
+因此 `icon` 虽随父节点 `activeInHierarchy = false`，
+调用方自身仍在搜索范围内，默认 `includeInactive = false`
+只过滤子节点、不过滤自身。此前「返回 null、需改为 `(true)`」
+的结论不成立，已撤回。
+
+实际后果：三处均成功，`if (image != null)` 分支进入，
+图标 Sprite 正确赋值，不触发 `LogError`。
+回答中「`inactive` 跟随父物体」与
+「`includeInactive` 默认值为 `false`」均正确，
+但把默认参数误套到了调用方自身节点上。
 表达建议：先说「激活状态作用于引擎消息分发」，
-再按具体 API 的默认参数与对象激活状态逐条判断，
+再按具体 API 的文档语义与搜索范围逐条判断，
 而非整体断言「含 Unity 组件就不能运行」。
 
 ### Q2: 下标链路在 UI 过滤 / 重排时如何撕裂？如何改成显式标识？
@@ -318,19 +335,24 @@ Q3 的「每次切 Tab 重建」是假设需求变化的情景题，不是现状
   Resources 加载与性能。
 - **回答准确、有依据的部分**：静态事件丢失请求与 `Start` 不重试；
   组合根持有 `CastSpawn_SO` 并传参装配；
-  消息回调 vs C# 调用的分界；
-  `GetComponentInChildren` 默认 `includeInactive = false`
+  消息回调 vs C# 调用的分界；`inactive` 随父物体
   （提示后自行推对）；下标链路故障逐环推演；
   `enum` 与字符串 ID 的权衡；同步加载阻塞主线程。
 - **回答不完整或存在错误的部分**：曾把非激活时三处 API
   全判失败，未区分具体 API 参数语义；
+  虽答对 `includeInactive` 默认值为 `false`，但误推为
+  `GetComponentInChildren<Image>()` 返回 null，忽略官方文档
+  「调用方自身始终被搜索」及 `CastIcon.prefab` 的 Image
+  位于根节点（事后已修正并撤回 `(true)` 建议）；
   「动态生成 enum」混淆编译期与运行期类型；
   对 Resources 缓存与重复重建开销的归因偏笼统
   （「反复加载/卸载」「堆可能爆」未落到数组分配与
   `Instantiate`/`Destroy`）。
 - **暴露的知识盲区 / 后续学习主题**：
-  - `GetComponentInChildren(bool includeInactive)` 等 Unity API
-    的过滤参数语义；Unity 消息分发与直接方法调用的分界。
+  - `GetComponentInChildren(bool includeInactive)` 的官方文档语义
+    （含调用方自身始终被搜索）；`SetActive` 与 `OnEnable`
+    的文档边界（未规定严格先后，不得把实现表现当契约）；
+    Unity 消息分发与直接方法调用的分界。
   - AOT / JIT / IL2CPP 基本原理；
     编辑器期数据校验替代编译期校验的设计手法。
   - `Resources` 缓存与卸载语义；Addressables 句柄与 `Release`；

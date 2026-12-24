@@ -6221,7 +6221,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 156d47498e24fc14b8f15fb0f824c197, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unfinished.Presentation::Unfinished.Presentation.Root.SceneFlow
-  initialState: 2
+  initialState: 3
 --- !u!1 &1156593024
 GameObject:
   m_ObjectHideFlags: 0

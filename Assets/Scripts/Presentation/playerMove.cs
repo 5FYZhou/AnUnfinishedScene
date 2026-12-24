@@ -11,7 +11,9 @@ public class playerMove : MonoBehaviour, ISceneRoot, IPhysicsTicked
     private void OnEnable() => GameRoot.Instance.RegisterSceneRoot(this);
     private void OnDisable() => GameRoot.Instance.UnregisterSceneRoot(this);
 
-    public void Attach() { }
+    private GameRoot _root;
+
+    public void Attach() => _root = GameRoot.Instance;
 
     private Rigidbody2D rb;
     private Animator anm;
@@ -49,7 +51,7 @@ public class playerMove : MonoBehaviour, ISceneRoot, IPhysicsTicked
     {
         if (GameRoot.Instance.RequestNextLevel())
         {
-            EventCenter.CallInputEnabledChanged(false);
+            _root.GameManager.ChangeState(GameState.Paused);
             if (rb) rb.linearVelocity = Vector2.zero;
             if (anm) anm.SetBool("move", false);
         }

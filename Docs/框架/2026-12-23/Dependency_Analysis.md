@@ -1,5 +1,7 @@
 # Dependency_Analysis — 类关系、调用关系、数据流与模块依赖
 
+> **已封印（2026-12-23）**：本文为当日现状快照，内容不再修改。
+
 > 事实依据：24 个 `.cs` 源码逐行核查 + `.unity`/`.prefab`/`.asset` 中的 GUID 引用核查。
 > 本文只描述"现状是什么"；问题定性见 `Design_Review.md`，改动顺序见 `Refactoring_Plan.md`。
 

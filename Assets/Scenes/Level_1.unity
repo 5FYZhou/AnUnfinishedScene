@@ -3407,8 +3407,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 553575452}
+  - component: {fileID: 553575453}
+  - component: {fileID: 553575454}
   m_Layer: 0
-  m_Name: GameObject
+  m_Name: GameRoot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3423,12 +3425,37 @@ Transform:
   m_GameObject: {fileID: 553575451}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 8.02629, y: 2.45329, z: 5.60236}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &553575453
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 553575451}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e807ae9e8719ee4eb1518107aca8510, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unfinished.Presentation::Unfinished.Presentation.Root.GameRoot
+--- !u!114 &553575454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 553575451}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 156d47498e24fc14b8f15fb0f824c197, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unfinished.Presentation::Unfinished.Presentation.Root.SceneFlow
+  initialState: 2
 --- !u!43 &585084527
 Mesh:
   m_ObjectHideFlags: 0
@@ -10413,10 +10440,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   initialRot: {x: -0.00000003090862, y: 0.70710677, z: -0.70710677, w: -0.00000003090862}
-  enableShadowAlpha: 0
-  opaqueDistanceZ: 1
-  farthestOffsetZ: -3
-  minShadowAlpha: 0.2
   playerPre: {fileID: 4394372295455825235, guid: 2c0d82ec2370c244097c19e2a650c7bd, type: 3}
   birthPoint: {fileID: 1900000012}
   playerPosOffSet: {x: 0, y: 0, z: 0}
@@ -10501,7 +10524,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a5ead6da4fa848218fc4cbbf96e38cec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  config: {fileID: 11400000, guid: 102da0a6842e46048eb540f4170a288e, type: 2}
   iconPrefab: {fileID: 100000, guid: 75d9fdb989114fe6aa54c99c6f5ac0f7, type: 3}
   iconTag: icon
 --- !u!114 &1900000203

@@ -1,4 +1,4 @@
-# AGENTS.md
+﻿# AGENTS.md
 
 > 本文件是所有参与 **AnUnfinishedScene** 工程的 AI Agent 的**最高行为宪章**，也是注释纪律的准绳。  
 > 任何代码生成、修改、重构必须严格无条件遵守以下纪律。  
@@ -147,8 +147,7 @@ pwsh Tools/compile-gate.ps1
 1. **配置 SO**：`Assets/Scripts/Data/` 下三份——`MatSprite_SO.cs`（影子贴图映射 `MaterialSpritePair`）、  
    `CastSpawn_SO.cs`（可放置皮影表 `CastSpawnPair`）、`Dialogue_SO.cs`（开场对话文本）；资产在  
    `Assets/Resources/Data/`（`MaterialSprite_SO_L1~L3`、`CastSpawn_SO_L1~L3`、`Dialogue_SO_1~3`，共 9 个），  
-   由用户在 Inspector 里拖到组件字段（`CreatShadow.database`、`CastIconList.config` / `CastSpawner.config`、  
-   `DialogueUI.dialogue`）。
+   由用户在 Inspector 里拖到组件字段（`CreatShadow.database`、`CastSpawner.config`、`DialogueUI.dialogue`）。
    - 归程序管辖：影子贴图/碰撞/排序、可放置皮影的 prefab/图标/边界/初始位置、对话文本。
    - 图标以 `Resources` 相对路径配置（`Multiple` 贴图用 `#子图名` 指定子 sprite），由 `CastIconList` 按需 `Resources.Load`。
    - 编辑器内实时生效，无需重编译；**所有调参数值只许落在 SO 里，不许散成代码里的魔法常量**。

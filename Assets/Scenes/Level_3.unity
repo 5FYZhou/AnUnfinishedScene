@@ -2414,6 +2414,7 @@ GameObject:
   - component: {fileID: 354076656}
   - component: {fileID: 354076655}
   - component: {fileID: 354076657}
+  - component: {fileID: 354076658}
   m_Layer: 10
   m_Name: Black
   m_TagString: Untagged
@@ -2489,8 +2490,8 @@ Transform:
   m_GameObject: {fileID: 354076651}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.232, y: 5.511, z: 4.524}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -4.232, y: 5, z: 4.524}
+  m_LocalScale: {x: -1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1391030634}
@@ -2620,6 +2621,25 @@ MonoBehaviour:
   attackBound: {fileID: 1391030635}
   attackTrigger: {fileID: 1476149911}
   spriteFacesLeft: 1
+--- !u!114 &354076658
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 354076651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 175b0875a649760419a39bd34b7fb112, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unfinished.Presentation::Unfinished.Presentation.BlackRoosterPuppetSync
+  rooster: {fileID: 0}
+  shadow: {fileID: 0}
+  paperPuppet: {fileID: 0}
+  framePuppets: []
+  frameAtlas: {fileID: 0}
+  mirrorPaper: 1
+  atlasScaleMultiplier: 1
 --- !u!43 &369796715
 Mesh:
   m_ObjectHideFlags: 0

@@ -53,8 +53,3 @@ MonoBehaviour:
     isTrigger: 1
     tag: Untagged
     orderInLayer: 3
-  - name: BG3_07_Rooster
-    sprite: {fileID: 2268815927729947301, guid: 201d0db0999c8224880df574d05bf003, type: 3}
-    isTrigger: 1
-    tag: Untagged
-    orderInLayer: 4

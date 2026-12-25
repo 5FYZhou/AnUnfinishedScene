@@ -42,6 +42,11 @@ namespace Unfinished.Presentation.Root
             return _sceneTransition != null && _sceneTransition.RequestNextLevel();
         }
 
+        public bool RequestReloadLevel()
+        {
+            return _sceneTransition != null && _sceneTransition.ReloadCurrentLevel();
+        }
+
         private void OnDisable()
         {
             _sceneRoots.Clear();

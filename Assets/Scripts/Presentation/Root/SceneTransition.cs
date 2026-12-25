@@ -39,6 +39,21 @@ namespace Unfinished.Presentation.Root
             return LoadLevel(id + 1);
         }
 
+        public bool ReloadCurrentLevel()
+        {
+            if (_loading != null) return false;
+
+            string current = SceneManager.GetActiveScene().name;
+
+            if (!SceneName.TryGetLevelId(current, out int id))
+            {
+                Debug.LogError($"[SceneTransition] 当前场景 \"{current}\" 不符合 {SceneName.GetLevelName(1)} 这类命名，无法重载。");
+                return false;
+            }
+
+            return LoadLevel(id);
+        }
+
         /// <summary>加载指定关卡 id 的场景；id 非正数或目标不在 Build Settings 时返回 false</summary>
         public bool LoadLevel(int levelId)
         {

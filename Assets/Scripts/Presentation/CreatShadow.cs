@@ -25,11 +25,26 @@ namespace Unfinished.Presentation
         [Tooltip("相对出生点的偏移")]
         public Vector3 playerPosOffSet = Vector3.zero;
 
-        //影子对皮影 键是影子 值是皮影
-        private Dictionary<GameObject, GameObject> shadows = new();
+        private sealed class ShadowEntry
+        {
+            public GameObject Paper;
+            public GameObject Shadow;
+
+            public ShadowEntry(GameObject paper, GameObject shadow)
+            {
+                Paper = paper;
+                Shadow = shadow;
+            }
+        }
+
+        //影子对皮影
+        private readonly List<ShadowEntry> shadows = new();
         //运行时生成的公鸡
         private GameObject spawnedPlayer;
         private bool _inFrontstage;
+        private bool _hasSavedPlayerPose;
+        private Vector3 _savedPlayerPos;
+        private Quaternion _savedPlayerRot;
 
         private void OnEnable()
         {
@@ -39,7 +54,8 @@ namespace Unfinished.Presentation
         private void OnDisable()
         {
             EventCenter.GameStateChanged -= OnGameStateChanged;
-            Clear();
+            DestroyAllShadows();
+            DestroyPlayer();
         }
 
         private void OnGameStateChanged(GameState state, EventCenter.GameStateFlags flags)
@@ -51,36 +67,63 @@ namespace Unfinished.Presentation
 
             if (inFrontstage)
             {
-                Generate();
-                SpawnPlayer();
+                SyncShadows();
+                ShowPlayer();
             }
             else
             {
-                Clear();
-                ClearPlayer();
+                HideShadows();
+                HidePlayer();
             }
         }
 
-        private void SpawnPlayer()
+        private void ShowPlayer()
         {
-            ClearPlayer();
-            if (playerPre == null || birthPoint == null)
+            if (spawnedPlayer == null)
             {
-                Debug.LogWarning("CreatShadow: 公鸡预制体或出生点未设置，跳过生成公鸡");
-                return;
+                if (playerPre == null || birthPoint == null)
+                {
+                    Debug.LogWarning("CreatShadow: 公鸡预制体或出生点未设置，跳过生成公鸡");
+                    return;
+                }
+                spawnedPlayer = Instantiate(playerPre, birthPoint.position + playerPosOffSet, birthPoint.rotation);
+                if (parent) spawnedPlayer.transform.SetParent(parent);
+                _hasSavedPlayerPose = false;
             }
-            spawnedPlayer = Instantiate(playerPre, birthPoint.position + playerPosOffSet, birthPoint.rotation);
-            if (parent) spawnedPlayer.transform.SetParent(parent);
+
+            if (_hasSavedPlayerPose)
+                spawnedPlayer.transform.SetPositionAndRotation(_savedPlayerPos, _savedPlayerRot);
+
+            spawnedPlayer.SetActive(true);
+
+            Rigidbody2D rb = spawnedPlayer.GetComponent<Rigidbody2D>();
+            if (rb != null) rb.linearVelocity = Vector2.zero;
         }
 
-        private void ClearPlayer()
+        private void HidePlayer()
         {
-            if (spawnedPlayer)
+            if (spawnedPlayer == null) return;
+
+            _savedPlayerPos = spawnedPlayer.transform.position;
+            _savedPlayerRot = spawnedPlayer.transform.rotation;
+            _hasSavedPlayerPose = true;
+
+            Rigidbody2D rb = spawnedPlayer.GetComponent<Rigidbody2D>();
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+
+            if (spawnedPlayer.activeSelf)
+                spawnedPlayer.SetActive(false);
+        }
+
+        private void DestroyPlayer()
+        {
+            if (spawnedPlayer != null)
                 Destroy(spawnedPlayer);
             spawnedPlayer = null;
+            _hasSavedPlayerPose = false;
         }
 
-        private void Generate()
+        private void SyncShadows()
         {
             if (database == null)
             {
@@ -88,33 +131,79 @@ namespace Unfinished.Presentation
                 return;
             }
 
-            Clear();
+            for (int i = shadows.Count - 1; i >= 0; i--)
+            {
+                ShadowEntry entry = shadows[i];
+                if (entry.Paper == null)
+                {
+                    if (entry.Shadow != null) Destroy(entry.Shadow);
+                    shadows.RemoveAt(i);
+                }
+                else if (entry.Shadow == null)
+                {
+                    shadows.RemoveAt(i);
+                }
+            }
+
+            HashSet<GameObject> shadowObjects = new HashSet<GameObject>();
+            for (int i = 0; i < shadows.Count; i++)
+            {
+                if (shadows[i].Shadow != null)
+                    shadowObjects.Add(shadows[i].Shadow);
+            }
 
             Renderer[] renderers = FindObjectsByType<Renderer>(FindObjectsSortMode.None);
 
             foreach (var r in renderers)
             {
+                if (r == null || shadowObjects.Contains(r.gameObject)) continue;
+
                 string targetName = r.gameObject.name;
 
                 foreach (var pair in database.pairs)
                 {
                     if (IsNameMatch(targetName, pair))
                     {
-                        Vector3 shadowPos = ProjectToCurtain(spotLight.transform, r.transform, curtainLayer);
-                        if (shadowPos != Vector3.zero)
+                        ShadowEntry exists = FindShadow(r.gameObject);
+                        if (exists == null)
+                            CreateShadow(pair, r.gameObject, targetName);
+                        else
                         {
-                            float angle = r.gameObject.transform.eulerAngles.x - 90;
-                            angle *= r.gameObject.transform.eulerAngles.z == 90 ? 1 : -1;
-
-                            Quaternion rot = r.gameObject.transform.rotation;
-                            r.gameObject.transform.rotation = initialRot;
-                            Create2DItem(pair, shadowPos + offset, targetName, r.gameObject, angle);
-                            r.gameObject.transform.rotation = rot;
+                            PlaceShadow(exists.Shadow, pair, r.gameObject);
                         }
                         break;
                     }
                 }
             }
+        }
+
+        private ShadowEntry FindShadow(GameObject paper)
+        {
+            for (int i = 0; i < shadows.Count; i++)
+            {
+                if (shadows[i].Paper == paper)
+                    return shadows[i];
+            }
+            return null;
+        }
+
+        private void HideShadows()
+        {
+            for (int i = 0; i < shadows.Count; i++)
+            {
+                if (shadows[i].Shadow != null)
+                    shadows[i].Shadow.SetActive(false);
+            }
+        }
+
+        private void DestroyAllShadows()
+        {
+            for (int i = 0; i < shadows.Count; i++)
+            {
+                if (shadows[i].Shadow != null)
+                    Destroy(shadows[i].Shadow);
+            }
+            shadows.Clear();
         }
 
         private bool IsNameMatch(string goName, MaterialSpritePair pair)
@@ -125,45 +214,54 @@ namespace Unfinished.Presentation
             return goName.Contains(pair.name);
         }
 
-        private void Create2DItem(MaterialSpritePair pair, Vector3 position, string sourceName, GameObject parentObj, float angle)
+        private void CreateShadow(MaterialSpritePair pair, GameObject paper, string sourceName)
         {
-            Sprite sprite = pair.sprite;
-            bool isTrigger = pair.isTrigger;
-            string shadowTag = pair.tag;
-
             GameObject go = new GameObject("2D_" + sourceName);
             if (parent) go.transform.SetParent(parent);
 
-            go.transform.position = position;
-            go.layer = isTrigger ? LayerMask.NameToLayer("Default") : LayerMask.NameToLayer("Ground");
-            go.transform.eulerAngles = new Vector3(0f, 0f, angle);
+            go.layer = pair.isTrigger ? LayerMask.NameToLayer("Default") : LayerMask.NameToLayer("Ground");
 
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = sprite;
+            sr.sprite = pair.sprite;
             sr.sortingOrder = pair.orderInLayer;
             //皮影戏：幕前观众看到的影子应是幕后(灯侧)看皮影的左右镜像。
             //SpriteRenderer 默认把原图正面朝幕前相机显示，与幕后看到的皮影同向，
             //故水平翻转一次，恢复"幕后麦穗朝左 -> 幕前影子麦穗朝右"的镜像关系。
             sr.flipX = true;
 
-            ApplySpriteScale(sr, parentObj);
-            ApplyCollider(go, isTrigger, shadowTag);
+            ApplyCollider(go, pair.isTrigger, pair.tag);
 
-            shadows.Add(go, parentObj);
+            ShadowEntry entry = new ShadowEntry(paper, go);
+            shadows.Add(entry);
+            PlaceShadow(go, pair, paper);
         }
 
-        private void Clear()
+        private void PlaceShadow(GameObject go, MaterialSpritePair pair, GameObject paper)
         {
-            foreach (var go in shadows)
+            Vector3 shadowPos = ProjectToCurtain(spotLight.transform, paper.transform, curtainLayer);
+            if (shadowPos == Vector3.zero)
             {
-                if (go.Key)
-                {
-                    if (go.Value != null)
-                        go.Value.SetActive(true);
-                    Destroy(go.Key);
-                }
+                go.SetActive(false);
+                return;
             }
-            shadows.Clear();
+
+            var sr = go.GetComponent<SpriteRenderer>();
+            if (sr == null) return;
+            sr.sprite = pair.sprite;
+            sr.sortingOrder = pair.orderInLayer;
+
+            float angle = paper.transform.eulerAngles.x - 90f;
+            angle *= paper.transform.eulerAngles.z == 90f ? 1f : -1f;
+
+            Quaternion rot = paper.transform.rotation;
+            paper.transform.rotation = initialRot;
+
+            go.transform.position = shadowPos + offset;
+            go.transform.eulerAngles = new Vector3(0f, 0f, angle);
+            ApplySpriteScale(sr, paper);
+            go.SetActive(true);
+
+            paper.transform.rotation = rot;
         }
 
 #if UNITY_EDITOR

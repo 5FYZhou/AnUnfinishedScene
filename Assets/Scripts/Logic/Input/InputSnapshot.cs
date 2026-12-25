@@ -11,8 +11,6 @@ namespace Unfinished.Logic
         public readonly Vector2 PointerPosition;
         public readonly bool ForwardHeld;
         public readonly bool BackHeld;
-        public readonly bool RotateLeftHeld;
-        public readonly bool RotateRightHeld;
         public readonly bool SubmitPressed;
 
         public InputSnapshot(
@@ -23,8 +21,6 @@ namespace Unfinished.Logic
             Vector2 pointerPosition,
             bool forwardHeld,
             bool backHeld,
-            bool rotateLeftHeld,
-            bool rotateRightHeld,
             bool submitPressed)
         {
             Move = move;
@@ -34,8 +30,6 @@ namespace Unfinished.Logic
             PointerPosition = pointerPosition;
             ForwardHeld = forwardHeld;
             BackHeld = backHeld;
-            RotateLeftHeld = rotateLeftHeld;
-            RotateRightHeld = rotateRightHeld;
             SubmitPressed = submitPressed;
         }
     }

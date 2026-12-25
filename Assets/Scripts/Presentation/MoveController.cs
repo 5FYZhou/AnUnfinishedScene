@@ -5,7 +5,7 @@ using Unfinished.Presentation.Root;
 namespace Unfinished.Presentation
 {
 /// <summary>
-/// 幕后皮影选取与移动：点击选中并高亮，WASD 平移、Q/E 推拉、R/T 旋转，受 Movable 边界限制。
+/// 幕后皮影选取与移动：点击选中并高亮，WASD 平移、Q/E 推拉，受 Movable 边界限制。
 /// </summary>
 public class MoveController : MonoBehaviour, ISceneRoot, IRenderTicked
 {
@@ -20,8 +20,6 @@ public class MoveController : MonoBehaviour, ISceneRoot, IRenderTicked
     public Camera mainCam;
     [Tooltip("移动速度（世界单位/秒）")]
     public float speed = 3f;
-    [Tooltip("旋转速度（度/秒）")]
-    public float rotateSpeed = 60f;
 
     private Transform selected;
     private Movable movable;
@@ -36,7 +34,6 @@ public class MoveController : MonoBehaviour, ISceneRoot, IRenderTicked
         if (selected == null || movable == null || !movable.MOVABLE) return;
 
         HandleMove(deltaTime, in input);
-        HandleRotate(deltaTime, in input);
     }
 
     private void HandlePick(in InputSnapshot input)
@@ -74,16 +71,6 @@ public class MoveController : MonoBehaviour, ISceneRoot, IRenderTicked
 
         if (move.sqrMagnitude > 0f)
             selected.Translate(move.normalized * speed * deltaTime, Space.World);
-    }
-
-    private void HandleRotate(float deltaTime, in InputSnapshot input)
-    {
-        float angle = 0f;
-        if (input.RotateLeftHeld) angle -= rotateSpeed * deltaTime;
-        if (input.RotateRightHeld) angle += rotateSpeed * deltaTime;
-
-        if (Mathf.Abs(angle) > 0.0001f)
-            selected.Rotate(Vector3.forward, angle, Space.World);
     }
 }
 }

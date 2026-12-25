@@ -24,16 +24,53 @@ public class BlackRooster : MonoBehaviour, ISceneRoot, IPhysicsTicked
     [Tooltip("初始巡逻朝向是否向右；勾选时向右为 +x")]
     public bool startFacingRight = true;
 
-    [Tooltip("地面/悬崖检测射线起点相对自身位置的偏移（世界单位）")]
+    [Header("地面检测")]
+    [Tooltip("地面圆形扫掠起点相对自身位置的偏移（世界单位）")]
     public Vector2 groundRayOffset = new Vector2(0f, -0.1f);
 
-    [Tooltip("地面/悬崖检测射线长度（世界单位）")]
+    [Tooltip("地面圆形扫掠半径（世界单位）")]
+    [Min(0.01f)]
+    public float groundRadius = 0.15f;
+
+    [Tooltip("地面圆形扫掠距离（世界单位）")]
     [Min(0.05f)]
     public float groundRayDistance = 1.0f;
 
-    [Tooltip("悬崖检测：脚前方探空点距自身的水平距离（世界单位）")]
+    [Header("悬崖检测")]
+    [Tooltip("悬崖圆形扫掠起点固定偏移（世界单位；另加朝向 x cliffLookAhead）")]
+    public Vector2 cliffOffset = new Vector2(0f, -0.1f);
+
+    [Tooltip("悬崖检测脚前方探空点距自身的水平距离（世界单位）")]
     [Min(0.05f)]
     public float cliffLookAhead = 0.45f;
+
+    [Tooltip("悬崖圆形扫掠半径（世界单位）")]
+    [Min(0.01f)]
+    public float cliffRadius = 0.15f;
+
+    [Tooltip("悬崖圆形扫掠距离（世界单位）")]
+    [Min(0.05f)]
+    public float cliffDistance = 1.0f;
+
+    [Header("台阶跨越")]
+    [Tooltip("可忽略的最大 BoxCollider2D 台阶高度（世界单位）")]
+    [Min(0f)]
+    public float stepHeight = 0.12f;
+
+    [Tooltip("台阶前方探测距离（世界单位）")]
+    [Min(0.01f)]
+    public float stepProbeDistance = 0.12f;
+
+    [Header("墙面检测")]
+    [Tooltip("墙面胶囊扫掠起点相对自身位置的偏移（世界单位）")]
+    public Vector2 wallOffset = new Vector2(0f, 0.1f);
+
+    [Tooltip("墙面胶囊尺寸（宽 x 高，世界单位；底部须高于可跨越台阶）")]
+    public Vector2 wallCapsuleSize = new Vector2(0.3f, 0.7f);
+
+    [Tooltip("墙面胶囊前方扫掠距离（世界单位）")]
+    [Min(0.01f)]
+    public float wallProbeDistance = 0.4f;
 
     [Tooltip("悬崖边调头停顿时间（秒）")]
     [Min(0f)]
@@ -78,6 +115,7 @@ public class BlackRooster : MonoBehaviour, ISceneRoot, IPhysicsTicked
     private const string AnimAttack = "yell_attack";
 
     private Rigidbody2D _rb;
+    private Collider2D _bodyCollider;
     private Animator _anim;
     private SpriteRenderer _sr;
     private GameRoot _root;
@@ -119,6 +157,7 @@ public class BlackRooster : MonoBehaviour, ISceneRoot, IPhysicsTicked
 
         _root = GameRoot.Instance;
         _rb = GetComponent<Rigidbody2D>();
+        _bodyCollider = GetComponent<Collider2D>();
         _anim = GetComponent<Animator>();
         _sr = GetComponent<SpriteRenderer>();
 
@@ -229,7 +268,7 @@ public class BlackRooster : MonoBehaviour, ISceneRoot, IPhysicsTicked
             return;
         }
 
-        if (!HasGroundAhead())
+        if (!HasGroundAhead() || HasWallAhead())
         {
             _moveDir = -_moveDir;
             _state = AiState.TurnPause;
@@ -243,6 +282,7 @@ public class BlackRooster : MonoBehaviour, ISceneRoot, IPhysicsTicked
 
         SetFacing(_moveDir);
         PlayAnim(AnimWalk);
+        TryStepUp();
         SetVelocityX(_moveDir * patrolSpeed);
     }
 
@@ -296,7 +336,15 @@ public class BlackRooster : MonoBehaviour, ISceneRoot, IPhysicsTicked
             return;
         }
 
+        if (HasWallAhead())
+        {
+            SetVelocityX(0f);
+            PlayAnim(AnimIdle);
+            return;
+        }
+
         PlayAnim(AnimChase);
+        TryStepUp();
         SetVelocityX(dir * chaseSpeed);
     }
 
@@ -342,15 +390,59 @@ public class BlackRooster : MonoBehaviour, ISceneRoot, IPhysicsTicked
     private bool IsGrounded()
     {
         Vector2 origin = (Vector2)transform.position + groundRayOffset;
-        RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.down, groundRayDistance, groundLayer);
+        RaycastHit2D hit = Physics2D.CircleCast(origin, groundRadius, Vector2.down, groundRayDistance, groundLayer);
         if (hit.collider == null) return false;
         return _rb == null || Mathf.Abs(_rb.linearVelocity.y) < 0.15f;
     }
 
     private bool HasGroundAhead()
     {
-        Vector2 origin = (Vector2)transform.position + groundRayOffset + new Vector2(_moveDir * cliffLookAhead, 0f);
-        return Physics2D.Raycast(origin, Vector2.down, groundRayDistance, groundLayer).collider != null;
+        Vector2 origin = (Vector2)transform.position + cliffOffset + new Vector2(_moveDir * cliffLookAhead, 0f);
+        return Physics2D.CircleCast(origin, cliffRadius, Vector2.down, cliffDistance, groundLayer).collider != null;
+    }
+
+    private bool HasWallAhead()
+    {
+        Vector2 origin = (Vector2)transform.position + wallOffset;
+        Vector2 size = ResolveWallCapsuleSize();
+        return Physics2D.CapsuleCast(origin, size, CapsuleDirection2D.Vertical, 0f,
+            new Vector2(_moveDir, 0f), wallProbeDistance, groundLayer).collider != null;
+    }
+
+    private Vector2 ResolveWallCapsuleSize()
+    {
+        float width = Mathf.Max(0.01f, wallCapsuleSize.x);
+        return new Vector2(width, Mathf.Max(width, wallCapsuleSize.y));
+    }
+
+    private bool TryStepUp()
+    {
+        if (_rb == null || _bodyCollider == null || stepHeight <= 0f || !IsGrounded()) return false;
+
+        Bounds b = _bodyCollider.bounds;
+        Vector2 dir = new Vector2(_moveDir, 0f);
+        float inset = Mathf.Min(0.02f, b.size.y * 0.1f);
+        Vector2 boxSize = new Vector2(b.size.x, b.size.y - inset * 2f);
+        Vector2 origin = new Vector2(b.center.x - _moveDir * inset, b.center.y);
+
+        if (Physics2D.BoxCast(origin, boxSize, 0f, dir, stepProbeDistance, groundLayer).collider == null)
+            return false;
+
+        Vector2 raised = origin + new Vector2(0f, stepHeight + inset);
+        if (Physics2D.BoxCast(raised, boxSize, 0f, dir, stepProbeDistance, groundLayer).collider != null)
+            return false;
+
+        Vector2 topOrigin = new Vector2(
+            b.center.x + _moveDir * (b.size.x * 0.5f + stepProbeDistance * 0.5f),
+            b.min.y + stepHeight + inset);
+        RaycastHit2D top = Physics2D.Raycast(topOrigin, Vector2.down, stepHeight + inset * 2f, groundLayer);
+        if (top.collider == null) return false;
+
+        float rise = top.point.y - b.min.y;
+        if (rise <= 0f || rise > stepHeight) return false;
+
+        _rb.position = new Vector2(_rb.position.x, _rb.position.y + rise + 0.01f);
+        return true;
     }
 
     private bool IsPlayerInChaseTrigger()
@@ -470,11 +562,85 @@ public class BlackRooster : MonoBehaviour, ISceneRoot, IPhysicsTicked
         Gizmos.DrawWireCube(center, new Vector3(size.x, size.y, 0.01f));
 
         Vector3 origin = transform.position + (Vector3)groundRayOffset;
-        Vector3 ahead = origin + new Vector3((startFacingRight ? 1f : -1f) * cliffLookAhead, 0f, 0f);
+        Vector3 down = Vector3.down * groundRayDistance;
+        Vector3 left = Vector3.left * groundRadius;
         Gizmos.color = Color.blue;
-        Gizmos.DrawLine(origin, origin + Vector3.down * groundRayDistance);
+        Gizmos.DrawLine(origin + left, origin + left + down);
+        Gizmos.DrawLine(origin - left, origin - left + down);
+        UnityEditor.Handles.color = Color.blue;
+        UnityEditor.Handles.DrawWireDisc(origin, Vector3.forward, groundRadius);
+        UnityEditor.Handles.DrawWireDisc(origin + down, Vector3.forward, groundRadius);
+
+        Vector3 ahead = transform.position + (Vector3)cliffOffset
+            + new Vector3((startFacingRight ? 1f : -1f) * cliffLookAhead, 0f, 0f);
+        Vector3 cliffDown = Vector3.down * cliffDistance;
+        Vector3 cliffLeft = Vector3.left * cliffRadius;
         Gizmos.color = Color.yellow;
-        Gizmos.DrawLine(ahead, ahead + Vector3.down * groundRayDistance);
+        Gizmos.DrawLine(ahead + cliffLeft, ahead + cliffLeft + cliffDown);
+        Gizmos.DrawLine(ahead - cliffLeft, ahead - cliffLeft + cliffDown);
+        UnityEditor.Handles.color = Color.yellow;
+        UnityEditor.Handles.DrawWireDisc(ahead, Vector3.forward, cliffRadius);
+        UnityEditor.Handles.DrawWireDisc(ahead + cliffDown, Vector3.forward, cliffRadius);
+
+        Collider2D body = _bodyCollider != null ? _bodyCollider : GetComponent<Collider2D>();
+        if (body == null || stepHeight <= 0f) return;
+
+        Bounds b = body.bounds;
+        float dirX = Application.isPlaying ? Mathf.Sign(_moveDir) : (startFacingRight ? 1f : -1f);
+        float inset = Mathf.Min(0.02f, b.size.y * 0.1f);
+        Vector3 boxSize = new Vector3(b.size.x, b.size.y - inset * 2f, 0.01f);
+        Vector3 stepOrigin = new Vector3(b.center.x - dirX * inset, b.center.y, transform.position.z);
+        Vector3 stepEnd = stepOrigin + new Vector3(dirX * stepProbeDistance, 0f, 0f);
+        Vector3 raisedOrigin = stepOrigin + Vector3.up * (stepHeight + inset);
+        Vector3 raisedEnd = stepEnd + Vector3.up * (stepHeight + inset);
+
+        Gizmos.color = new Color(0f, 0.9f, 0.9f, 0.9f);
+        Gizmos.DrawWireCube(stepOrigin, boxSize);
+        Gizmos.DrawWireCube(stepEnd, boxSize);
+        Gizmos.DrawLine(stepOrigin, stepEnd);
+
+        Gizmos.color = new Color(0.2f, 1f, 0.35f, 0.9f);
+        Gizmos.DrawWireCube(raisedOrigin, boxSize);
+        Gizmos.DrawWireCube(raisedEnd, boxSize);
+        Gizmos.DrawLine(raisedOrigin, raisedEnd);
+
+        Vector3 bandCenter = new Vector3(
+            b.center.x + dirX * (b.size.x * 0.5f + stepProbeDistance * 0.5f),
+            b.min.y + stepHeight * 0.5f,
+            transform.position.z);
+        Gizmos.color = new Color(1f, 0.75f, 0.1f, 0.9f);
+        Gizmos.DrawWireCube(bandCenter, new Vector3(stepProbeDistance, stepHeight, 0.01f));
+
+        Vector3 topOrigin = new Vector3(bandCenter.x, b.min.y + stepHeight + inset, transform.position.z);
+        Gizmos.color = Color.magenta;
+        Gizmos.DrawLine(topOrigin, topOrigin + Vector3.down * (stepHeight + inset * 2f));
+        UnityEditor.Handles.color = Color.magenta;
+        UnityEditor.Handles.Label(topOrigin + Vector3.up * 0.05f, $"Step <= {stepHeight:0.00}");
+
+        Vector2 wallSize = ResolveWallCapsuleSize();
+        float wallRadius = wallSize.x * 0.5f;
+        float wallHalfSpan = (wallSize.y - wallSize.x) * 0.5f;
+        float wallDirX = Application.isPlaying ? Mathf.Sign(_moveDir) : (startFacingRight ? 1f : -1f);
+        Vector3 wallStart = new Vector3(
+            transform.position.x + wallOffset.x, transform.position.y + wallOffset.y, transform.position.z);
+        Vector3 wallEnd = wallStart + new Vector3(wallDirX * wallProbeDistance, 0f, 0f);
+        Vector3 topOff = Vector3.up * wallHalfSpan;
+        Vector3 botOff = Vector3.down * wallHalfSpan;
+        Vector3 sideOff = Vector3.right * wallRadius;
+
+        Color wallColor = new Color(1f, 0.25f, 0.25f, 0.9f);
+        Gizmos.color = wallColor;
+        UnityEditor.Handles.color = wallColor;
+        for (int i = 0; i < 2; i++)
+        {
+            Vector3 c = i == 0 ? wallStart : wallEnd;
+            Gizmos.DrawLine(c + botOff + sideOff, c + topOff + sideOff);
+            Gizmos.DrawLine(c + botOff - sideOff, c + topOff - sideOff);
+            UnityEditor.Handles.DrawWireDisc(c + topOff, Vector3.forward, wallRadius);
+            UnityEditor.Handles.DrawWireDisc(c + botOff, Vector3.forward, wallRadius);
+        }
+        Gizmos.DrawLine(wallStart + topOff, wallEnd + topOff);
+        Gizmos.DrawLine(wallStart + botOff, wallEnd + botOff);
     }
 #endif
 }

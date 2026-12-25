@@ -28,9 +28,10 @@ public class playerMove : MonoBehaviour, ISceneRoot, IPhysicsTicked
     private bool faceR = true;
     public bool isGrounded = false; // 落地标记
 
-    public float rayDistance = 3f; // 地面射线长度
+    public float rayDistance = 3f; // 地面圆形扫掠距离
+    public float groundRadius = 0.15f; // 圆形扫掠半径（世界单位）
     public LayerMask groundLayer; // 地面图层（影子平台）
-    public Vector2 rayOffset = new Vector2(0, -0.1f); // 射线起点偏移
+    public Vector2 rayOffset = new Vector2(0, -0.1f); // 扫掠起点偏移
 
     private Vector3 initPos;
     private Camera mainCam;
@@ -104,11 +105,13 @@ public class playerMove : MonoBehaviour, ISceneRoot, IPhysicsTicked
     void CheckGrounded()
     {
         if (rb == null) return;
-        //保留 transform.position.z，射线才能贴着公鸡所在平面，而不是画到 z=0
+        //保留 transform.position.z，扫掠才能贴着公鸡所在平面，而不是画到 z=0
         Vector3 rayOrigin = transform.position + (Vector3)rayOffset;
-        RaycastHit2D hit = Physics2D.Raycast(rayOrigin, Vector2.down, rayDistance, groundLayer);
+        RaycastHit2D hit = Physics2D.CircleCast(rayOrigin, groundRadius, Vector2.down, rayDistance, groundLayer);
         isGrounded = hit.collider != null && Mathf.Abs(rb.linearVelocity.y) < 0.15f;
         Debug.DrawLine(rayOrigin, rayOrigin + Vector3.down * rayDistance, Color.blue);
+        Debug.DrawLine(rayOrigin + Vector3.left * groundRadius, rayOrigin + Vector3.left * groundRadius + Vector3.down * rayDistance, Color.blue);
+        Debug.DrawLine(rayOrigin + Vector3.right * groundRadius, rayOrigin + Vector3.right * groundRadius + Vector3.down * rayDistance, Color.blue);
 
         if (isGrounded)
         {
@@ -197,13 +200,13 @@ public class playerMove : MonoBehaviour, ISceneRoot, IPhysicsTicked
     }
 
 #if UNITY_EDITOR
-    // 编辑器下画出地面检测射线：蓝色粗线，起点实时取公鸡自身位置（含 z）
+    // 编辑器下画出地面圆形扫掠：蓝色粗线胶囊，起点实时取公鸡自身位置（含 z）
     private void OnDrawGizmos()
     {
         Vector3 rayOrigin = transform.position + (Vector3)rayOffset;
         Vector3 end = rayOrigin + Vector3.down * rayDistance;
 
-        RaycastHit2D hit = Physics2D.Raycast(rayOrigin, Vector2.down, rayDistance, groundLayer);
+        RaycastHit2D hit = Physics2D.CircleCast(rayOrigin, groundRadius, Vector2.down, rayDistance, groundLayer);
         bool grounded = hit.collider != null;
 
         //命中=亮蓝，未命中=暗蓝；统一蓝色系
@@ -211,21 +214,14 @@ public class playerMove : MonoBehaviour, ISceneRoot, IPhysicsTicked
         Gizmos.color = blue;
         UnityEditor.Handles.color = blue;
 
-        //Gizmos.DrawLine 不能设置线宽，用 Handles 画粗线
-        UnityEditor.Handles.DrawAAPolyLine(4f, rayOrigin, end);
+        Vector3 tip = grounded ? new Vector3(hit.centroid.x, hit.centroid.y, rayOrigin.z) : end;
+        UnityEditor.Handles.DrawAAPolyLine(4f, rayOrigin, tip);
+        UnityEditor.Handles.DrawAAPolyLine(3f, rayOrigin + Vector3.left * groundRadius, tip + Vector3.left * groundRadius);
+        UnityEditor.Handles.DrawAAPolyLine(3f, rayOrigin + Vector3.right * groundRadius, tip + Vector3.right * groundRadius);
+        UnityEditor.Handles.DrawWireDisc(rayOrigin, Vector3.forward, groundRadius);
+        UnityEditor.Handles.DrawWireDisc(tip, Vector3.forward, groundRadius);
 
-        // 起点小方块
-        Gizmos.DrawWireCube(rayOrigin, new Vector3(0.06f, 0.06f, 0f));
-
-        // 命中点 / 射线末端（保留射线所在平面的 z）
-        Vector3 tip = grounded ? new Vector3(hit.point.x, hit.point.y, rayOrigin.z) : end;
-        Gizmos.DrawWireSphere(tip, 0.1f);
-
-        // 射线端点十字
-        UnityEditor.Handles.DrawAAPolyLine(3f, tip + Vector3.left * 0.12f, tip + Vector3.right * 0.12f);
-        UnityEditor.Handles.DrawAAPolyLine(3f, tip + Vector3.down * 0.12f, tip + Vector3.up * 0.12f);
-
-        UnityEditor.Handles.Label(rayOrigin + Vector3.right * 0.15f,
+        UnityEditor.Handles.Label(rayOrigin + Vector3.right * (groundRadius + 0.15f),
             grounded ? $"Grounded ({hit.distance:0.00})" : "No Ground");
     }
 #endif

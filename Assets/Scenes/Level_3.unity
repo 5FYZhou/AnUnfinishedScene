@@ -2581,7 +2581,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.05, y: -0.25}
+  m_Offset: {x: -0.11, y: -0.25}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
@@ -2591,7 +2591,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.67, y: 0.41}
+  m_Size: {x: 0.55, y: 0.41}
   m_EdgeRadius: 0
 --- !u!114 &354076657
 MonoBehaviour:
@@ -2608,13 +2608,22 @@ MonoBehaviour:
   patrolSpeed: 1
   chaseSpeed: 2.8
   startFacingRight: 1
-  groundRayOffset: {x: 0, y: -0.1}
-  groundRayDistance: 0.45
-  cliffLookAhead: 0.45
+  groundRayOffset: {x: 0.1, y: -0.15}
+  groundRadius: 0.31
+  groundRayDistance: 0.15
+  cliffOffset: {x: 0, y: -0.1}
+  cliffLookAhead: 0.5
+  cliffRadius: 0.01
+  cliffDistance: 0.5
+  stepHeight: 0.18
+  stepProbeDistance: 0.07
+  wallOffset: {x: 0, y: 0.1}
+  wallCapsuleSize: {x: 0.14, y: 0.8}
+  wallProbeDistance: 0.4
   turnPause: 0.2
   groundLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 512
   chaseTriggerCenter: {x: -3.5, y: 5.2}
   chaseTriggerSize: {x: 4, y: 3}
   chaseTrigger: {fileID: 0}
@@ -4542,7 +4551,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unfinished.Presentation::Unfinished.Presentation.MoveController
   mainCam: {fileID: 330585545}
   speed: 3
-  rotateSpeed: 60
 --- !u!4 &828590983
 Transform:
   m_ObjectHideFlags: 0

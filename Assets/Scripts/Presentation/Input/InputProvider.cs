@@ -47,15 +47,13 @@ namespace Unfinished.Presentation.Input
             if (!_gameplayEnabled)
             {
                 _jump = false;
-                _render = new InputSnapshot(Vector2.zero, false, false, false, pointerPos, false, false, false, false, _submitEnabled && submitPressed);
+                _render = new InputSnapshot(Vector2.zero, false, false, false, pointerPos, false, false, _submitEnabled && submitPressed);
                 return;
             }
 
             Vector2 move = Vector2.zero;
             bool forward = false;
             bool back = false;
-            bool rotateLeft = false;
-            bool rotateRight = false;
             bool tab = false;
 
             if (kb != null)
@@ -67,19 +65,17 @@ namespace Unfinished.Presentation.Input
 
                 forward = kb.eKey.isPressed;
                 back = kb.qKey.isPressed;
-                rotateLeft = kb.rKey.isPressed;
-                rotateRight = kb.tKey.isPressed;
                 tab = kb.tabKey.wasPressedThisFrame;
             }
 
             if (spacePressed) _jump = true;
 
-            _render = new InputSnapshot(move, spacePressed, tab, clickPressed, pointerPos, forward, back, rotateLeft, rotateRight, submitPressed);
+            _render = new InputSnapshot(move, spacePressed, tab, clickPressed, pointerPos, forward, back, submitPressed);
         }
 
         public void BeginStep()
         {
-            _step = new InputSnapshot(_render.Move, _gameplayEnabled && _jump, false, false, Vector2.zero, false, false, false, false, false);
+            _step = new InputSnapshot(_render.Move, _gameplayEnabled && _jump, false, false, Vector2.zero, false, false, false);
             _jump = false;
         }
 

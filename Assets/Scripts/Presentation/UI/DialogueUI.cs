@@ -1,4 +1,4 @@
-﻿using System.Reflection;
+﻿using TMPro;
 using Unfinished.Data;
 using Unfinished.Logic;
 using Unfinished.Presentation.Root;
@@ -17,7 +17,7 @@ namespace Unfinished.Presentation.UI
         public Dialogue_SO dialogue;
 
         [Tooltip("对话文本组件，拖入 Dialogue 下的 Text (TMP)")]
-        public Transform textComponent;
+        public TMP_Text textComponent;
 
         [Tooltip("对话面板根节点；留空则用本组件所在节点")]
         public GameObject dialogueRoot;
@@ -26,8 +26,6 @@ namespace Unfinished.Presentation.UI
         [Min(1f)]
         public float charsPerSecond = 30f;
 
-        private PropertyInfo _textProperty;
-        private Component _textTarget;
         private GameRoot _gameRoot;
         private GameObject _root;
         private bool _attached;
@@ -46,12 +44,9 @@ namespace Unfinished.Presentation.UI
             _root = dialogueRoot != null ? dialogueRoot : gameObject;
             _root.SetActive(true);
 
-            if (textComponent != null)
-                FindTextComponent();
-
-            if (_textProperty == null)
+            if (textComponent == null)
             {
-                Debug.LogError("DialogueUI: 未找到可写入的文本组件（需要 TextMeshProUGUI 或 Text），跳过开场对话");
+                Debug.LogError("DialogueUI: 未设置对话文本组件（需要 TextMeshProUGUI），跳过开场对话");
                 Finish();
                 return;
             }
@@ -133,26 +128,8 @@ namespace Unfinished.Presentation.UI
 
         private void SetText(string value)
         {
-            if (_textProperty == null || _textTarget == null) return;
-            _textProperty.SetValue(_textTarget, value);
-        }
-
-        //TMP 与 UGUI Text 都以 string text 暴露正文，按属性探测即可兼容两者
-        private void FindTextComponent()
-        {
-            Component[] candidates = textComponent.GetComponentsInChildren<Component>(true);
-            for (int i = 0; i < candidates.Length; i++)
-            {
-                Component c = candidates[i];
-                if (c == null) continue;
-
-                PropertyInfo prop = c.GetType().GetProperty("text");
-                if (prop == null || !prop.CanWrite || prop.PropertyType != typeof(string)) continue;
-
-                _textProperty = prop;
-                _textTarget = c;
-                return;
-            }
+            if (textComponent != null)
+                textComponent.text = value;
         }
     }
 }

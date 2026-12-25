@@ -6541,7 +6541,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unfinished.Presentation::Unfinished.Presentation.UI.DialogueUI
   dialogue: {fileID: 11400000, guid: f66c0d00f0972e14ab197c09a1a85a45, type: 2}
-  textComponent: {fileID: 255641206}
+  textComponent: {fileID: 255641207}
   dialogueRoot: {fileID: 2084592405}
   charsPerSecond: 30
 --- !u!114 &1172524845

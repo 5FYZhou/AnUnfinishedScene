@@ -65,7 +65,7 @@ pwsh Tools/compile-gate.ps1
 | `Unfinished.Data`         | `Scripts/Data/`         | （空）                                   |
 | `Unfinished.Logic`        | `Scripts/Logic/`        | `Unfinished.Foundation`、`Unfinished.Data`   |
 | `Unfinished.Generated`    | `Scripts/Generated/`    | `Unity.InputSystem`（叶子层，谁都能引它，它不引任何人） |
-| `Unfinished.Presentation` | `Scripts/Presentation/` | 上面四个 + `Unity.InputSystem`            |
+| `Unfinished.Presentation` | `Scripts/Presentation/` | 上面四个 + `Unity.InputSystem` + `Unity.TextMeshPro` |
 | `Unfinished.Editor`       | `Scripts/Editor/`       | `Unfinished.Data`（`includePlatforms = Editor`） |
 
 ### 🔴 边界由编译器兜底，但 asmdef 的 references 不是

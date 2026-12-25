@@ -91,26 +91,17 @@ namespace Unfinished.Presentation.UI
 
         private void OnEnable()
         {
-            EventCenter.SpawnCastByIndex += OnSpawned;
             EventCenter.CastIconPathsProvided += OnCastIconPathsProvided;
         }
 
         private void OnDisable()
         {
-            EventCenter.SpawnCastByIndex -= OnSpawned;
             EventCenter.CastIconPathsProvided -= OnCastIconPathsProvided;
         }
 
         private void OnCastIconPathsProvided(EventCenter.CastIconEntry[] entries)
         {
             Rebuild(entries);
-        }
-
-        // GGJ 中生成一个皮影就销毁对应图标；此处默认不销毁（可重复放置），
-        // 保留事件订阅以便将来按需求开启消费行为。
-        private void OnSpawned(int index)
-        {
-            // 需要"生成即移除图标"时，可在此处 Destroy(transform.Find(index.ToString())?.gameObject);
         }
     }
 }

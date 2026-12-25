@@ -6,7 +6,8 @@
         "Unfinished.Data",
         "Unfinished.Logic",
         "Unfinished.Generated",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.TextMeshPro"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

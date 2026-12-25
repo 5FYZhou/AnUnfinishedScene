@@ -6,7 +6,7 @@ namespace Unfinished.Presentation.UI
     /// <summary>
     /// 皮影图标按钮：替代 GGJ 的 buttonManager。
     /// 挂在图标按钮上，点击时用自身名字（对应配置索引）发出生成事件；
-    /// 若置了 consumeOnClick，则生成后隐藏自己（GGJ 里图标被销毁的行为）。
+    /// 若置了 hideOnClick，则生成后隐藏自己（GGJ 里图标被销毁的行为）。
     /// </summary>
     public class CastIconButton : MonoBehaviour
     {

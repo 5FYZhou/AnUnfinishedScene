@@ -652,7 +652,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unfinished.Presentation::Unfinished.Presentation.UI.DialogueUI
   dialogue: {fileID: 11400000, guid: 319345c7891923e4aaf2298bf1b91739, type: 2}
-  textComponent: {fileID: 1682862171}
+  textComponent: {fileID: 1682862172}
   dialogueRoot: {fileID: 1377246826}
   charsPerSecond: 30
 --- !u!114 &114211794
@@ -1170,7 +1170,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unfinished.Presentation::Unfinished.Presentation.MoveController
   mainCam: {fileID: 330585545}
   speed: 3
-  rotateSpeed: 60
 --- !u!4 &202672001
 Transform:
   m_ObjectHideFlags: 0

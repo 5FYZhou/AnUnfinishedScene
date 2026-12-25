@@ -72,6 +72,27 @@ public class BlackRooster : MonoBehaviour, ISceneRoot, IPhysicsTicked
     [Min(0.01f)]
     public float wallProbeDistance = 0.4f;
 
+    [Header("防卡死")]
+    [Tooltip("有移动意图但位移不足时判为卡死的时长（秒）")]
+    [Min(0.1f)]
+    public float stuckDetectTime = 0.45f;
+
+    [Tooltip("卡死判定的最小位移（世界单位）")]
+    [Min(0.001f)]
+    public float stuckMoveThreshold = 0.04f;
+
+    [Tooltip("脱困抬升高度（世界单位，须大于可跨越台阶）")]
+    [Min(0f)]
+    public float unstuckLift = 0.28f;
+
+    [Tooltip("脱困前移距离（世界单位）")]
+    [Min(0f)]
+    public float unstuckStep = 0.25f;
+
+    [Tooltip("连续脱困失败后强制调头的次数")]
+    [Min(1)]
+    public int maxUnstuckTries = 2;
+
     [Tooltip("悬崖边调头停顿时间（秒）")]
     [Min(0f)]
     public float turnPause = 0.2f;
@@ -130,6 +151,13 @@ public class BlackRooster : MonoBehaviour, ISceneRoot, IPhysicsTicked
     private bool _curtainResolved;
 
     private AiState _state = AiState.Patrol;
+    private AiState _lastStuckState = AiState.Patrol;
+    private Vector2 _stuckSamplePos;
+    private Vector2 _safePos;
+    private float _stuckTimer;
+    private int _unstuckTries;
+    private bool _safePosValid;
+    private float _turnCooldown;
     private int _moveDir = 1;
     private int _facing;
     private float _stateTimer;
@@ -199,6 +227,10 @@ public class BlackRooster : MonoBehaviour, ISceneRoot, IPhysicsTicked
         _moveDir = startFacingRight ? 1 : -1;
         _facing = spriteFacesLeft ? -1 : 1;
 
+        _stuckSamplePos = _rb != null ? _rb.position : (Vector2)transform.position;
+        _safePos = _stuckSamplePos;
+        _safePosValid = true;
+
         bool run = _root.GameManager.CurrentState == GameState.Frontstage;
         ApplyPaused(!run);
     }
@@ -251,6 +283,9 @@ public class BlackRooster : MonoBehaviour, ISceneRoot, IPhysicsTicked
                 TickAttack();
                 break;
         }
+
+        _turnCooldown = Mathf.Max(0f, _turnCooldown - deltaTime);
+        TickAntiStuck(deltaTime);
     }
 
     private void TickPatrol(float deltaTime)
@@ -268,11 +303,13 @@ public class BlackRooster : MonoBehaviour, ISceneRoot, IPhysicsTicked
             return;
         }
 
-        if (!HasGroundAhead() || HasWallAhead())
+        if (_turnCooldown <= 0f && (!HasGroundAhead() || HasWallAhead()))
         {
             _moveDir = -_moveDir;
             _state = AiState.TurnPause;
             _stateTimer = turnPause;
+            _turnCooldown = turnPause + 0.2f;
+            ResetStuck();
             SetVelocityX(0f);
             SetFacing(_moveDir);
             PlayAnim(AnimIdle);
@@ -413,6 +450,66 @@ public class BlackRooster : MonoBehaviour, ISceneRoot, IPhysicsTicked
     {
         float width = Mathf.Max(0.01f, wallCapsuleSize.x);
         return new Vector2(width, Mathf.Max(width, wallCapsuleSize.y));
+    }
+
+    private void TickAntiStuck(float deltaTime)
+    {
+        if (_state != AiState.Patrol && _state != AiState.Chase)
+        {
+            _lastStuckState = _state;
+            ResetStuck();
+            return;
+        }
+
+        if (_state != _lastStuckState)
+        {
+            _lastStuckState = _state;
+            ResetStuck();
+            return;
+        }
+
+        Vector2 pos = _rb != null ? _rb.position : (Vector2)transform.position;
+        if (Vector2.Distance(pos, _stuckSamplePos) >= stuckMoveThreshold)
+        {
+            _stuckSamplePos = pos;
+            _stuckTimer = 0f;
+            _unstuckTries = 0;
+            _safePos = pos;
+            _safePosValid = true;
+            return;
+        }
+
+        _stuckTimer += deltaTime;
+        if (_stuckTimer < stuckDetectTime) return;
+
+        _stuckTimer = 0f;
+        _unstuckTries++;
+        if (_unstuckTries <= maxUnstuckTries)
+        {
+            if (_rb != null)
+            {
+                _rb.position = new Vector2(pos.x + _moveDir * unstuckStep, pos.y + unstuckLift);
+                _rb.linearVelocity = new Vector2(_moveDir * patrolSpeed, 0f);
+            }
+            return;
+        }
+
+        _unstuckTries = 0;
+        _moveDir = -_moveDir;
+        _state = AiState.TurnPause;
+        _stateTimer = turnPause;
+        _turnCooldown = turnPause + 0.2f;
+        SetVelocityX(0f);
+        SetFacing(_moveDir);
+        PlayAnim(AnimIdle);
+        if (_rb != null && _safePosValid) _rb.position = _safePos;
+    }
+
+    private void ResetStuck()
+    {
+        _stuckTimer = 0f;
+        _unstuckTries = 0;
+        _stuckSamplePos = _rb != null ? _rb.position : (Vector2)transform.position;
     }
 
     private bool TryStepUp()
@@ -641,6 +738,13 @@ public class BlackRooster : MonoBehaviour, ISceneRoot, IPhysicsTicked
         }
         Gizmos.DrawLine(wallStart + topOff, wallEnd + topOff);
         Gizmos.DrawLine(wallStart + botOff, wallEnd + botOff);
+
+        if (Application.isPlaying && _stuckTimer > 0.01f)
+        {
+            UnityEditor.Handles.color = new Color(1f, 0.4f, 0.1f, 1f);
+            UnityEditor.Handles.Label(transform.position + Vector3.up * 1.1f,
+                $"Stuck {_stuckTimer:0.00}/{stuckDetectTime:0.00} x{_unstuckTries}");
+        }
     }
 #endif
 }

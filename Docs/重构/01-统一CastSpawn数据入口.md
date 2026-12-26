@@ -187,16 +187,16 @@
 但是这样不太好，生命周期隐含在底层而不是明确的，容易出 bug，比如某 mono 注册了一个纯函数到事件中，
 mono 的 gameobject inactive 时触发事件，函数仍会被调用」
 
-**参考回答**：可行，但「含 Unity 组件就被拦下」是过度外推。
-Unity 只拦截消息回调（`Awake` / `Start` / `OnEnable` /
-`Update` / `OnDisable` / `OnTriggerEnter2D` 等引擎分发的魔术方法），
-不拦截普通 C# API 调用（`Instantiate` / `GetComponent` /
-`Resources.Load`）。因此 `Attach` 调 `Rebuild` 可行，
-三处 API 均可正常执行（详见 Q1-追问 3 的事后核实修正）。
-拆分「存数据 + 激活后创建」同样可行，
+**参考回答**：可行。Unity 只拦截引擎分发的消息回调
+（`Awake` / `Start` / `OnEnable` / `Update` / `OnDisable` /
+`OnTriggerEnter2D` 等），不拦截普通 C# API 调用
+（`Instantiate` / `GetComponent` / `Resources.Load`），
+因此 `Attach` 直接调 `Rebuild` 时三处 API 均可执行
+（逐条结论见 Q1-追问 3）。
+拆成「`Attach` 只存数据 + 激活后用 `Start` 创建按钮」也可行，
 代价是把生命周期拆到两层、增加认知负荷。
-「非激活对象上的 C# 委托仍可被静态事件触发」的反例判断正确，
-击中了 R-06 的风险本质。
+由静态事件触发非激活对象上的 C# 委托仍会执行，
+这是 R-06 的风险来源，因此订阅与退订必须严格配对。
 
 ### Q1-追问 3：区分消息回调与 C# 调用，逐条判断三处 API 的结果。
 
@@ -205,14 +205,13 @@ Unity 只拦截消息回调（`Awake` / `Start` / `OnEnable` /
 「1. Instantiate 失败 2. 失败 3. 失败；为什么不清楚」
 （带提示重判）「1. Unity 消息回调 我想会的；2. inactive 跟随父物体；3. 是 false，意味着找不到 inactive 的 icon」
 
-**参考回答**（2026-12-24 事后核实修正；当场回答有误，
-以下为查证 Unity 官方文档与预制体结构后的结论）：
+**参考回答**（依据 Unity 6000.0 官方文档与预制体结构）：
 门控原理同 Q1-追问 2，不赘述。逐条结论：
 1. `Instantiate(iconPrefab, transform)` 成功，
    新 `icon` 随父级处于非激活状态；
 2. `icon.GetComponent<CastIconButton>()` 成功，直接查组件表，
    不检查激活状态；
-3. `icon.GetComponentInChildren<Image>()` 同样成功，
+3. `icon.GetComponentInChildren<Image>()` 成功，
    返回 `Image` 组件。
 
 第 3 条依据：`Component.GetComponentInChildren`
@@ -224,16 +223,12 @@ this parameter.」；而 `Assets/Resources/prefab/CastIcon.prefab`
 的 `m_Children: []`，`Image` 就挂在图标根节点自身。
 因此 `icon` 虽随父节点 `activeInHierarchy = false`，
 调用方自身仍在搜索范围内，默认 `includeInactive = false`
-只过滤子节点、不过滤自身。此前「返回 null、需改为 `(true)`」
-的结论不成立，已撤回。
+只过滤子节点、不过滤自身。
 
 实际后果：三处均成功，`if (image != null)` 分支进入，
 图标 Sprite 正确赋值，不触发 `LogError`。
-回答中「`inactive` 跟随父物体」与
-「`includeInactive` 默认值为 `false`」均正确，
-但把默认参数误套到了调用方自身节点上。
-表达建议：先说「激活状态作用于引擎消息分发」，
-再按具体 API 的文档语义与搜索范围逐条判断，
+判断具体 API 时，应先区分「引擎消息分发」与「普通 C# 调用」，
+再按文档语义与搜索范围逐条核对，
 而非整体断言「含 Unity 组件就不能运行」。
 
 ### Q2: 下标链路在 UI 过滤 / 重排时如何撕裂？如何改成显式标识？
@@ -247,17 +242,15 @@ this parameter.」；而 `Assets/Resources/prefab/CastIcon.prefab`
 UI 的 `index` 与 `config.casts` 下标同源；
 一旦过滤或重排，两者立即失配。
 应改用稳定标识解耦显示顺序与生成身份：
-`enum` 把校验放在编译期，字符串 ID 把校验放在编辑器期。
-「删掉第一条 SO」是改数据源，回避了 UI 列表与生成表不一致的前提。
-表达建议：结论先行——「下标把显示顺序与生成身份绑死，
-应改用稳定标识解耦；代价是校验落在编译期还是编辑器期」。
+`enum` 把校验放在编译期，字符串 ID 把校验放在编辑器期，
+代价分别是重新编译与编辑器期校验支持。
 
 ### Q2-追问 1：反例推演，过滤后的下标与生成结果如何对应？
 
 我的回答：
 「第 0 对应 plank，index=0；第 1 对应 rack，index=1；vat 不能被点到」
 
-**参考回答**：故障链逐环正确，
+**参考回答**：故障链逐环如下：
 `icon.name` 0/1 → `OnClicked` 的 `index` 0/1 →
 `config.casts[0/1]` 生成 `L2_Plank` / `L2_Rack`，
 `L2_Vat` 不可达。机理同 Q2，不赘述。
@@ -268,10 +261,11 @@ UI 的 `index` 与 `config.casts` 下标同源；
 「enum 新增/改名要重新编译，但名称确定不会拼错/误用；字符串 castName 新增/改名容易，但很可能出现拼错导致匹配不上；我会选 enum，
 如果策划要新增，可以用配表的方式动态生成 enum」
 
-**参考回答**：`enum` 与字符串 ID 在新增 / 改名 /
-编译期校验三个维度的权衡准确。
-但 `enum` 与既有合理设计「新增配置条目通过 SO 资产即可生效」
-存在冲突；需结合 Q2-追问 3 的第三种方案再定。
+**参考回答**：`enum` 在新增 / 改名时需重新编译，
+但名称确定、不会拼错或误用；字符串 ID 新增 / 改名容易，
+但拼写错误要到运行期才表现为匹配不上。
+`enum` 与「新增配置条目通过 SO 资产即可生效」冲突；
+第三种方案见 Q2-追问 3。
 
 ### Q2-追问 3：运行期动态生成 `enum` 是否可行？是否有第三种方案？
 
@@ -283,7 +277,7 @@ IL2CPP 是 Unity 把 C# IL 转译为 C++ 再编为原生码的后端。
 iOS / WebGL / 主机等 AOT 平台不允许运行期生成并执行新的托管类型，
 故 `Reflection.Emit` 打包后不可用；
 叠加静态类型引用要求编译期已知成员，动态生成 `enum` 不成立。
-「实质是把重编译权限发给策划」表述准确。
+由配表驱动动态生成 `enum` 实质是把重编译权限交给策划。
 第三种方案：稳定 ID 仍作为**数据**存在 SO 里
 （如 `string castId` 或复用 `castName`），
 把拼写 / 重复校验从编译期移到**编辑器期**
@@ -301,8 +295,10 @@ iOS / WebGL / 主机等 AOT 平台不允许运行期生成并执行新的托管�
 
 **参考回答**：Multiple 贴图下 `Load<Sprite>` 只返回第一个子 sprite、
 `LoadAll<Sprite>` 返回全部，因此 `#子名` 必须靠 `LoadAll`
-按 `name` 精确匹配；同步加载阻塞主线程及异步 / 预缓存对策正确。
-纠正归因：`Resources.Load` 对已加载资产**有缓存**，
+按 `name` 精确匹配。
+`Resources.Load` 是同步加载，阻塞主线程；
+若加载耗时较长，会表现为卡顿，对策是异步加载或预缓存。
+`Resources.Load` 对已加载资产**有缓存**，
 不是每次重建都从磁盘重读。
 200 个图标反复重建的真实开销是 `LoadAll` 每次新建 `T[]`、
 `Substring` / `IndexOf` 临时字符串分配、
@@ -319,13 +315,26 @@ iOS / WebGL / 主机等 AOT 平台不允许运行期生成并执行新的托管�
 `Release` 显式释放；代价是 Group 配置与构建流程、
 异步与释放配对管理）。
 
-**面试官补充澄清（active/inactive 与重建）**：
-「切视角 inactive、切回 active，不必重复实例化」正是当前实现——
-`SpawnMenuControl.Apply()` 对 `SpawnMenu`（Scroll View）`SetActive`，
-`CastIconList.Rebuild()` 只在 `Start` 跑一次；
-Q3 的「每次切 Tab 重建」是假设需求变化的情景题，不是现状。
-`CastIconButton.hideOnClick` 使点击过的图标保持隐藏，
-属于 P1-4 产品决策。
+### 面试官备注（不计入参考回答）
+
+- Q1-追问 2：「含 Unity 组件就被拦下」是过度外推；
+  「非激活对象上的 C# 委托仍可被静态事件触发」的反例判断正确，
+  击中了 R-06 的风险本质。
+- Q1-追问 3：当场三处 API 全判失败，事后查证官方文档与预制体
+  结构后撤回「`GetComponentInChildren<Image>()` 返回 null、
+  需改为 `(true)`」的结论；回答中「`inactive` 跟随父物体」与
+  「`includeInactive` 默认值为 `false`」均正确，
+  但把默认参数误套到了调用方自身节点上。
+- Q2：「删掉第一条 SO」是改数据源，回避了 UI 列表与生成表
+  不一致的前提。
+- Q3：归因偏笼统（「反复加载/卸载」「堆可能爆」），
+  未落到数组分配与 `Instantiate` / `Destroy` 开销。
+- 题目前提澄清：「切视角 inactive、切回 active，不必重复实例化」
+  正是当前实现——`SpawnMenuControl.Apply()` 对 `SpawnMenu`
+  （Scroll View）`SetActive`，`CastIconList.Rebuild()` 只在
+  `Start` 跑一次；Q3 的「每次切 Tab 重建」是假设需求变化的
+  情景题，不是现状。`CastIconButton.hideOnClick` 使点击过的图标
+  保持隐藏，属于 P1-4 产品决策。
 
 ### 面试总结
 

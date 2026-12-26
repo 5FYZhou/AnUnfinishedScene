@@ -1,4 +1,4 @@
-namespace Unfinished.Logic
+﻿namespace Unfinished.Logic.Actor
 {
     public readonly struct PlayerOutput
     {

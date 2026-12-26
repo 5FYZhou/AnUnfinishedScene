@@ -1,7 +1,7 @@
-using Unfinished.Data;
+﻿using Unfinished.Data;
 using UnityEngine;
 
-namespace Unfinished.Logic
+namespace Unfinished.Logic.Actor
 {
     /// <summary>玩家状态与业务规则所有者：每步由输入快照算出输出快照</summary>
     public sealed class PlayerLogic
@@ -19,7 +19,7 @@ namespace Unfinished.Logic
             _motor = motor;
         }
 
-        public PlayerOutput Tick(in LogicContext ctx)
+        public PlayerOutput Tick(in PlayerInputContext ctx)
         {
             _doorTouched = ctx.DoorTouched;
 

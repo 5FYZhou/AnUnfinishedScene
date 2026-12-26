@@ -1,5 +1,6 @@
-using Unfinished.Data;
+﻿using Unfinished.Data;
 using Unfinished.Logic;
+using Unfinished.Logic.Actor;
 using Unfinished.Presentation.Root;
 using UnityEngine;
 
@@ -29,7 +30,7 @@ public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked
     private GameRoot _root;
     private GameObject _player;
     private MoveMotor _motor;
-    private AnimController _anim;
+    private ActorView _anim;
     private PlayerLogic _logic;
     private PlayerOutput _lastOutput;
     private Vector3 _initPos;
@@ -75,7 +76,7 @@ public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked
         _initPos = _player.transform.position;
 
         _motor = _player.GetComponent<MoveMotor>();
-        _anim = _player.GetComponent<AnimController>();
+        _anim = _player.GetComponent<ActorView>();
         if (_motor == null || _anim == null)
         {
             Debug.LogError("PlayerController: 公鸡预制体缺少 MoveMotor 或 AnimController", _player);
@@ -91,7 +92,7 @@ public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked
         if (_player == null || _motor == null || _anim == null || _logic == null) return;
 
         bool grounded = _motor.SampleGround();
-        LogicContext ctx = new LogicContext(
+        PlayerInputContext ctx = new PlayerInputContext(
             deltaTime,
             _root.GameManager.CurrentState,
             input,

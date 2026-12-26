@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Unfinished.Logic
+namespace Unfinished.Logic.Game
 {
     public sealed class GameManager
     {

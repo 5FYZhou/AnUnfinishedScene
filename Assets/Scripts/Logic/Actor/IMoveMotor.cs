@@ -1,6 +1,6 @@
-using UnityEngine;
+﻿using UnityEngine;
 
-namespace Unfinished.Logic
+namespace Unfinished.Logic.Actor
 {
     /// <summary>物理能力接口：写速度与读取物理事实</summary>
     public interface IMoveMotor

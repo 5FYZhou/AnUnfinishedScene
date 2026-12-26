@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 8888947330705156817}
   - component: {fileID: 7746523334831458654}
   - component: {fileID: 4438014585907840354}
-  - component: {fileID: 718913957143830654}
+  - component: {fileID: 29900064125179319}
   m_Layer: 0
   m_Name: rooster
   m_TagString: Untagged
@@ -203,8 +203,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dccef65ef02019743a41301d2b99a40a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unfinished.Presentation::Unfinished.Presentation.Actor.MoveMotor
-  moveV: {x: 1, y: 0}
-  jumpV: {x: 0, y: 4}
   rayDistance: 0.1
   groundLayer:
     serializedVersion: 2
@@ -212,7 +210,7 @@ MonoBehaviour:
   rayOffset: {x: 0, y: -0.35}
   groundedVelocityEpsilon: 0.15
   doorTag: Door
---- !u!114 &718913957143830654
+--- !u!114 &29900064125179319
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -221,9 +219,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 4394372295455825235}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bb15befe26733594a958ae0d3e26f15e, type: 3}
+  m_Script: {fileID: 11500000, guid: afe0dfe3ba227804c8b9776140cd7911, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unfinished.Presentation::Unfinished.Presentation.Actor.AnimController
+  m_EditorClassIdentifier: Unfinished.Presentation::Unfinished.Presentation.Actor.ActorView
   animator: {fileID: 5235803567323706388}
   moveParam: move
   jumpParam: jump

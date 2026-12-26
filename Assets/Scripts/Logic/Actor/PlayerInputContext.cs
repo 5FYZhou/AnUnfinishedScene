@@ -1,7 +1,7 @@
-namespace Unfinished.Logic
+﻿namespace Unfinished.Logic.Actor
 {
     /// <summary>单步上下文：时间、状态、输入与观测事实</summary>
-    public readonly struct LogicContext
+    public readonly struct PlayerInputContext
     {
         public readonly float DeltaTime;
         public readonly GameState State;
@@ -10,7 +10,7 @@ namespace Unfinished.Logic
         public readonly bool OutOfScreen;
         public readonly bool DoorTouched;
 
-        public LogicContext(
+        public PlayerInputContext(
             float deltaTime,
             GameState state,
             in InputSnapshot input,

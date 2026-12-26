@@ -1,9 +1,9 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Unfinished.Presentation.Actor
 {
 /// <summary>公鸡表现：动画参数与朝向翻转；只提供公开函数由 PlayerController 调用</summary>
-public sealed class AnimController : MonoBehaviour
+public sealed class ActorView : MonoBehaviour
 {
     [Tooltip("动画组件；空时自动取自身")]
     [SerializeField] private Animator animator;

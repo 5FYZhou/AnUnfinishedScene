@@ -1,4 +1,4 @@
-using Unfinished.Logic;
+﻿using Unfinished.Logic.Actor;
 using UnityEngine;
 
 namespace Unfinished.Presentation.Actor

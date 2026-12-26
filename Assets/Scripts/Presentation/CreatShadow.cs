@@ -17,18 +17,8 @@ namespace Unfinished.Presentation
         public LayerMask curtainLayer;
         public Quaternion initialRot;
 
-        [Header("公鸡出生")]
-        [Tooltip("运行时生成的公鸡预制体")]
-        public GameObject playerPre;
-        [Tooltip("皮影出生点：切到幕前时在此 Transform 位置生成公鸡")]
-        public Transform birthPoint;
-        [Tooltip("相对出生点的偏移")]
-        public Vector3 playerPosOffSet = Vector3.zero;
-
         //影子对皮影 键是影子 值是皮影
         private Dictionary<GameObject, GameObject> shadows = new();
-        //运行时生成的公鸡
-        private GameObject spawnedPlayer;
         private bool _inFrontstage;
 
         private void OnEnable()
@@ -50,34 +40,9 @@ namespace Unfinished.Presentation
             _inFrontstage = inFrontstage;
 
             if (inFrontstage)
-            {
                 Generate();
-                SpawnPlayer();
-            }
             else
-            {
                 Clear();
-                ClearPlayer();
-            }
-        }
-
-        private void SpawnPlayer()
-        {
-            ClearPlayer();
-            if (playerPre == null || birthPoint == null)
-            {
-                Debug.LogWarning("CreatShadow: 公鸡预制体或出生点未设置，跳过生成公鸡");
-                return;
-            }
-            spawnedPlayer = Instantiate(playerPre, birthPoint.position + playerPosOffSet, birthPoint.rotation);
-            if (parent) spawnedPlayer.transform.SetParent(parent);
-        }
-
-        private void ClearPlayer()
-        {
-            if (spawnedPlayer)
-                Destroy(spawnedPlayer);
-            spawnedPlayer = null;
         }
 
         private void Generate()
@@ -167,44 +132,9 @@ namespace Unfinished.Presentation
         }
 
 #if UNITY_EDITOR
-        //编辑器下预览公鸡出生点；地面检测射线由 playerMove 画在公鸡自身上。
-        //播放时不再画静态射线，避免公鸡移动后射线留在出生点造成"不跟随"的错觉。
-        private void DrawBirthPointGizmo()
-        {
-            if (birthPoint == null) return;
-
-            Vector3 bp = birthPoint.position + playerPosOffSet;
-            Gizmos.color = Color.cyan;
-            Gizmos.DrawWireSphere(bp, 0.15f);
-
-            UnityEditor.Handles.color = Color.cyan;
-            UnityEditor.Handles.Label(bp + Vector3.up * 0.3f,
-                playerPre != null ? "公鸡出生点" : "公鸡出生点(未设预制体)");
-
-            if (Application.isPlaying) return;
-
-            //编辑态静态预览：蓝色粗线，保留出生点的 z
-            const float rayDistance = 1f;
-            Vector3 origin = bp + new Vector3(0f, -0.1f, 0f);
-            Vector3 end = origin + Vector3.down * rayDistance;
-
-            RaycastHit2D hit = Physics2D.Raycast(origin, Vector2.down, rayDistance);
-            bool grounded = hit.collider != null;
-
-            Color blue = grounded ? new Color(0.2f, 0.6f, 1f, 1f) : new Color(0.1f, 0.25f, 0.5f, 1f);
-            Gizmos.color = blue;
-            UnityEditor.Handles.color = blue;
-            UnityEditor.Handles.DrawAAPolyLine(4f, origin, end);
-
-            Vector3 tip = grounded ? new Vector3(hit.point.x, hit.point.y, origin.z) : end;
-            Gizmos.DrawWireSphere(tip, 0.1f);
-        }
-
         //编辑器下可视化从光源射向各投影物并落到幕布上的射线
         private void OnDrawGizmos()
         {
-            DrawBirthPointGizmo();
-
             if (spotLight == null || curtain == null || database == null || database.pairs == null)
                 return;
 

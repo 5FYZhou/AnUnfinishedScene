@@ -1,0 +1,64 @@
+using Unfinished.Data;
+using UnityEngine;
+
+namespace Unfinished.Logic
+{
+    /// <summary>玩家状态与业务规则所有者：每步由输入快照算出输出快照</summary>
+    public sealed class PlayerLogic
+    {
+        private readonly PlayerConfig_SO _config;
+        private readonly IMoveMotor _motor;
+        private bool _isJumping;
+        private bool _isMoving;
+        private int _facing;
+        private bool _doorTouched;
+
+        public PlayerLogic(PlayerConfig_SO config, IMoveMotor motor)
+        {
+            _config = config;
+            _motor = motor;
+        }
+
+        public PlayerOutput Tick(in LogicContext ctx)
+        {
+            _doorTouched = ctx.DoorTouched;
+
+            if (ctx.State != GameState.Frontstage)
+            {
+                ResetMotion();
+                return new PlayerOutput(false, false, false, 0, false, _doorTouched);
+            }
+
+            if (ctx.OutOfScreen)
+            {
+                ResetMotion();
+                return new PlayerOutput(true, false, false, 0, true, _doorTouched);
+            }
+
+            if (ctx.IsGrounded) _isJumping = false;
+
+            bool isLeft = ctx.Input.Move.x < 0f;
+            bool isRight = ctx.Input.Move.x > 0f;
+            // 幕前屏幕方向与幕后操作方向相反，保留源项目镜像映射
+            _facing = isLeft ? 1 : isRight ? -1 : 0;
+            _isMoving = isLeft || isRight;
+            _motor.SetVelocityX(_facing * _config.moveSpeed);
+
+            if (ctx.Input.JumpPressed && !_isJumping && ctx.IsGrounded)
+            {
+                _isJumping = true;
+                _motor.SetVelocityY(_config.jumpSpeed);
+            }
+
+            return new PlayerOutput(true, _isJumping, _isMoving, _facing, false, _doorTouched);
+        }
+
+        private void ResetMotion()
+        {
+            _isJumping = false;
+            _isMoving = false;
+            _facing = 0;
+            _motor.SetVelocity(Vector2.zero);
+        }
+    }
+}

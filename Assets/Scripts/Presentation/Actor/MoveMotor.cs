@@ -1,17 +1,11 @@
-using System;
+using Unfinished.Logic;
 using UnityEngine;
 
 namespace Unfinished.Presentation.Actor
 {
-/// <summary>物理执行器：地面射线、刚体读写、Door 触发；玩法状态由 PlayerController 持有</summary>
-public sealed class MoveMotor : MonoBehaviour
+/// <summary>物理执行器：地面射线、刚体读写、Door 触发；不持有玩法状态与调参 SO</summary>
+public sealed class MoveMotor : MonoBehaviour, IMoveMotor
 {
-    [Tooltip("水平移动速度（单位/秒）")]
-    public Vector2 moveV = new Vector2(1, 0);
-
-    [Tooltip("跳跃初速度（单位/秒）")]
-    public Vector2 jumpV = new Vector2(0, 4);
-
     [Tooltip("地面射线长度（单位）")]
     public float rayDistance = 0.1f;
 
@@ -27,13 +21,8 @@ public sealed class MoveMotor : MonoBehaviour
     [Tooltip("触发换关的碰撞标签")]
     [SerializeField] private string doorTag = "Door";
 
-    public event Action DoorReached;
-
     private Rigidbody2D _rb;
-    private bool _isGrounded;
-
-    public bool IsGrounded => _isGrounded;
-    public bool CanJump => _rb != null && _isGrounded;
+    private bool _doorTouched;
 
     public void Init()
     {
@@ -49,10 +38,18 @@ public sealed class MoveMotor : MonoBehaviour
             int index = LayerMask.NameToLayer("Ground");
             if (index != -1) groundLayer = 1 << index;
         }
-        Stop();
+        _doorTouched = false;
+        SetVelocity(Vector2.zero);
     }
 
-    /// <summary>采样起点状态；放在 Jump 之后会读到起跳后的竖直速度</summary>
+    public bool ConsumeDoorTouched()
+    {
+        bool touched = _doorTouched;
+        _doorTouched = false;
+        return touched;
+    }
+
+    /// <summary>采样起点状态；放在写竖直速度之后会读到起跳后的竖直速度</summary>
     public bool SampleGround()
     {
         if (_rb == null) return false;
@@ -60,44 +57,46 @@ public sealed class MoveMotor : MonoBehaviour
         //保留 transform.position.z，射线才能贴着公鸡所在平面，而不是画到 z=0
         Vector3 rayOrigin = transform.position + (Vector3)rayOffset;
         RaycastHit2D hit = Physics2D.Raycast(rayOrigin, Vector2.down, rayDistance, groundLayer);
-        _isGrounded = hit.collider != null && Mathf.Abs(_rb.linearVelocity.y) < groundedVelocityEpsilon;
         Debug.DrawLine(rayOrigin, rayOrigin + Vector3.down * rayDistance, Color.blue);
-        return _isGrounded;
+        return hit.collider != null && Mathf.Abs(_rb.linearVelocity.y) < groundedVelocityEpsilon;
     }
 
-    public void Drive(float horizontal)
+    public void SetVelocityX(float vx)
     {
         if (_rb == null) return;
-        _rb.linearVelocity = new Vector2(horizontal * moveV.x, _rb.linearVelocity.y);
+        _rb.linearVelocity = new Vector2(vx, _rb.linearVelocity.y);
     }
 
-    public void Jump()
+    public void SetVelocityY(float vy)
     {
         if (_rb == null) return;
-        _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, jumpV.y);
+        _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, vy);
     }
 
-    public void Stop()
+    public void SetVelocity(Vector2 velocity)
     {
-        _isGrounded = false;
-        if (_rb != null) _rb.linearVelocity = Vector2.zero;
+        if (_rb != null) _rb.linearVelocity = velocity;
     }
 
     public void SetPhysicsEnabled(bool active)
     {
         if (_rb == null) return;
         _rb.simulated = active;
-        if (!active) Stop();
+        if (!active)
+        {
+            _doorTouched = false;
+            SetVelocity(Vector2.zero);
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (other != null && other.CompareTag(doorTag)) DoorReached?.Invoke();
+        if (other != null && other.CompareTag(doorTag)) _doorTouched = true;
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision != null && collision.collider.CompareTag(doorTag)) DoorReached?.Invoke();
+        if (collision != null && collision.collider.CompareTag(doorTag)) _doorTouched = true;
     }
 
 #if UNITY_EDITOR

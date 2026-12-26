@@ -1,23 +1,24 @@
+using Unfinished.Data;
 using Unfinished.Logic;
 using Unfinished.Presentation.Root;
 using UnityEngine;
 
 namespace Unfinished.Presentation.Actor
 {
-/// <summary>玩家场景根：出生与跨视角位置保留、输入映射、跳跃判定、出屏恢复、Door 换关编排</summary>
+/// <summary>玩家场景根：采集表现层事实、装配 logic、按输出快照执行表现与流程</summary>
 public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked
 {
     public int Order => SceneOrder.Player;
+
+    [Header("玩家参数")]
+    [Tooltip("唯一一份玩家调参 SO；留空时运行时造默认值")]
+    [SerializeField] private PlayerConfig_SO config;
 
     [Header("公鸡出生")]
     [Tooltip("运行时生成的公鸡预制体")]
     [SerializeField] private GameObject playerPre;
     [Tooltip("皮影出生点")]
     [SerializeField] private Transform birthPoint;
-    [Tooltip("相对出生点的偏移（单位）")]
-    [SerializeField] private Vector3 playerPosOffSet = Vector3.zero;
-    [Tooltip("公鸡挂载父节点；空时挂在场景根")]
-    [SerializeField] private Transform playerParent;
 
     [Header("出屏恢复")]
     [Tooltip("幕前相机；空时按名称 screenCamera 查找")]
@@ -29,37 +30,36 @@ public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked
     private GameObject _player;
     private MoveMotor _motor;
     private AnimController _anim;
+    private PlayerLogic _logic;
+    private PlayerOutput _lastOutput;
     private Vector3 _initPos;
-    private bool _isJumping;
-    private bool? _frontstageActive;
 
     private void OnEnable()
     {
-        EventCenter.GameStateChanged += OnGameStateChanged;
         GameRoot.Instance.RegisterSceneRoot(this);
     }
 
     private void OnDisable()
     {
-        EventCenter.GameStateChanged -= OnGameStateChanged;
         GameRoot.Instance.UnregisterSceneRoot(this);
-        if (_motor != null) _motor.DoorReached -= OnDoorReached;
     }
 
     public void Attach()
     {
         if (_root != null) return;
         _root = GameRoot.Instance;
+        if (config == null)
+        {
+            config = ScriptableObject.CreateInstance<PlayerConfig_SO>();
+            Debug.LogWarning("PlayerController: 未指定玩家调参 SO，已使用默认值", this);
+        }
         if (screenCamera == null) screenCamera = ResolveScreenCamera();
         EnsurePlayer();
-        ApplyViewState(_frontstageActive ?? (_root.GameManager.BaseState == GameState.Frontstage));
-    }
-
-    private void OnGameStateChanged(GameState state, EventCenter.GameStateFlags flags)
-    {
-        if (state != GameState.Frontstage && state != GameState.Backstage) return;
-        _frontstageActive = state == GameState.Frontstage;
-        ApplyViewState(_frontstageActive.Value);
+        if (_player != null)
+        {
+            _player.SetActive(false);
+            _motor.SetPhysicsEnabled(false);
+        }
     }
 
     private void EnsurePlayer()
@@ -71,8 +71,7 @@ public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked
             return;
         }
 
-        _player = Instantiate(playerPre, birthPoint.position + playerPosOffSet, birthPoint.rotation);
-        if (playerParent != null) _player.transform.SetParent(playerParent);
+        _player = Instantiate(playerPre, birthPoint.position, birthPoint.rotation, transform);
         _initPos = _player.transform.position;
 
         _motor = _player.GetComponent<MoveMotor>();
@@ -84,50 +83,39 @@ public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked
         }
         _motor.Init();
         _anim.Init();
-        _motor.DoorReached += OnDoorReached;
-    }
-
-    //位置跨视角保留：只切显隐与物理模拟，不销毁重建，因此 _initPos 始终是关卡出生点
-    private void ApplyViewState(bool inFrontstage)
-    {
-        if (_player == null || _motor == null || _anim == null) return;
-        _player.SetActive(inFrontstage);
-        _motor.SetPhysicsEnabled(inFrontstage);
-        _isJumping = false;
-        _anim.Reset();
+        _logic = new PlayerLogic(config, _motor);
     }
 
     public void FixedTick(float deltaTime, in InputSnapshot input)
     {
-        if (_player == null || _motor == null || _anim == null) return;
-        if (!_frontstageActive.GetValueOrDefault()) return;
+        if (_player == null || _motor == null || _anim == null || _logic == null) return;
 
         bool grounded = _motor.SampleGround();
-        if (grounded) _isJumping = false;
-        _anim.SetJump(_isJumping);
+        LogicContext ctx = new LogicContext(
+            deltaTime,
+            _root.GameManager.CurrentState,
+            input,
+            grounded,
+            CheckOutOfScreen(),
+            _motor.ConsumeDoorTouched());
 
-        bool isLeft = input.Move.x < 0f;
-        bool isRight = input.Move.x > 0f;
-        //皮影戏：幕后操作方向与幕前屏幕显示相反（screenCamera 朝 -Z），保留源项目的镜像映射
-        int facing = isLeft ? 1 : isRight ? -1 : 0;
-        _anim.SetMove(isLeft || isRight);
-        _anim.SetFacing(facing);
-        _motor.Drive(facing);
+        PlayerOutput output = _logic.Tick(in ctx);
 
-        if (input.JumpPressed && !_isJumping && _motor.CanJump)
-        {
-            _isJumping = true;
-            _motor.Jump();
-            _anim.SetJump(true);
-        }
+        if (_lastOutput.IsActive != output.IsActive) ApplyActive(output.IsActive);
+        if (_lastOutput.IsJumping != output.IsJumping) _anim.SetJump(output.IsJumping);
+        if (_lastOutput.IsMoving != output.IsMoving) _anim.SetMove(output.IsMoving);
+        if (_lastOutput.Facing != output.Facing) _anim.SetFacing(output.Facing);
 
-        CheckOutOfScreen();
+        if (output.ResetRequested) _player.transform.position = _initPos;
+        if (output.DoorTouched) HandleDoorReached();
+
+        _lastOutput = output;
     }
 
-    //完全离开屏幕或掉落过低则回到出生点
-    private void CheckOutOfScreen()
+    //检测只产出事实；出屏后的复位行为由 PlayerLogic 决定
+    private bool CheckOutOfScreen()
     {
-        if (screenCamera == null) return;
+        if (screenCamera == null) return false;
 
         Vector3 viewportPos = screenCamera.WorldToViewportPoint(_player.transform.position);
         bool outOfScreen =
@@ -135,21 +123,19 @@ public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked
             viewportPos.y < 0f || viewportPos.y > 1f;
         bool falling = _player.transform.position.y < _initPos.y - fallDistance;
 
-        if (!outOfScreen && !falling) return;
-
-        _motor.Stop();
-        _player.transform.position = _initPos;
-        _isJumping = false;
-        _anim.Reset();
+        return outOfScreen || falling;
     }
 
-    private void OnDoorReached()
+    private void ApplyActive(bool active)
+    {
+        _player.SetActive(active);
+        _motor.SetPhysicsEnabled(active);
+    }
+
+    private void HandleDoorReached()
     {
         if (_root == null || !_root.RequestNextLevel()) return;
         _root.GameManager.ChangeState(GameState.Paused);
-        if (_motor != null) _motor.Stop();
-        _isJumping = false;
-        if (_anim != null) _anim.Reset();
     }
 
     private Camera ResolveScreenCamera()

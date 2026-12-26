@@ -12,6 +12,7 @@
     "Assets/Scripts/Editor/TagSelectorDrawer.cs": 145,
     "Assets/Scripts/Foundation/Singleton.cs": 158,
     "Assets/Scripts/Logic/Actor/IMoveMotor.cs": 38,
+    "Assets/Scripts/Logic/Actor/IPlayerView.cs": 40,
     "Assets/Scripts/Logic/Actor/PlayerInputContext.cs": 40,
     "Assets/Scripts/Logic/Actor/PlayerLogic.cs": 73,
     "Assets/Scripts/Logic/Actor/PlayerOutput.cs": 0,

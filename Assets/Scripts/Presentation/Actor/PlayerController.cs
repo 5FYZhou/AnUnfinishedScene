@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Unfinished.Presentation.Actor
 {
 /// <summary>玩家场景根：采集表现层事实、装配 logic、按输出快照执行表现与流程</summary>
-public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked
+public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked, IPlayerView
 {
     public int Order => SceneOrder.Player;
 
@@ -42,6 +42,7 @@ public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked
 
     private void OnDisable()
     {
+        _logic?.Unsubscribe();
         GameRoot.Instance.UnregisterSceneRoot(this);
     }
 
@@ -56,11 +57,7 @@ public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked
         }
         if (screenCamera == null) screenCamera = ResolveScreenCamera();
         EnsurePlayer();
-        if (_player != null)
-        {
-            _player.SetActive(false);
-            _motor.SetPhysicsEnabled(false);
-        }
+        if (_logic != null) _logic.Subscribe(_root.GameManager.CurrentState);
     }
 
     private void EnsurePlayer()
@@ -84,7 +81,7 @@ public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked
         }
         _motor.Init();
         _anim.Init();
-        _logic = new PlayerLogic(config, _motor);
+        _logic = new PlayerLogic(config, _motor, this);
     }
 
     public void FixedTick(float deltaTime, in InputSnapshot input)
@@ -102,7 +99,6 @@ public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked
 
         PlayerOutput output = _logic.Tick(in ctx);
 
-        if (_lastOutput.IsActive != output.IsActive) ApplyActive(output.IsActive);
         if (_lastOutput.IsJumping != output.IsJumping) _anim.SetJump(output.IsJumping);
         if (_lastOutput.IsMoving != output.IsMoving) _anim.SetMove(output.IsMoving);
         if (_lastOutput.Facing != output.Facing) _anim.SetFacing(output.Facing);
@@ -127,10 +123,11 @@ public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked
         return outOfScreen || falling;
     }
 
-    private void ApplyActive(bool active)
+    public void SetActive(bool active)
     {
+        if (_player == null) return;
         _player.SetActive(active);
-        _motor.SetPhysicsEnabled(active);
+        if (_motor != null) _motor.SetPhysicsEnabled(active);
     }
 
     private void HandleDoorReached()

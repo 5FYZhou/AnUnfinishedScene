@@ -8,15 +8,45 @@ namespace Unfinished.Logic.Actor
     {
         private readonly PlayerConfig_SO _config;
         private readonly IMoveMotor _motor;
+        private readonly IPlayerView _view;
         private bool _isJumping;
         private bool _isMoving;
         private int _facing;
         private bool _doorTouched;
+        private bool _subscribed;
+        private bool _active;
 
-        public PlayerLogic(PlayerConfig_SO config, IMoveMotor motor)
+        public PlayerLogic(PlayerConfig_SO config, IMoveMotor motor, IPlayerView view)
         {
             _config = config;
             _motor = motor;
+            _view = view;
+        }
+
+        public void Subscribe(GameState initialState)
+        {
+            if (_subscribed) return;
+            _subscribed = true;
+            EventCenter.GameStateChanged += OnGameStateChanged;
+            _active = initialState == GameState.Frontstage;
+            _view.SetActive(_active);
+        }
+
+        public void Unsubscribe()
+        {
+            if (!_subscribed) return;
+            _subscribed = false;
+            EventCenter.GameStateChanged -= OnGameStateChanged;
+            _active = false;
+            _view.SetActive(false);
+        }
+
+        private void OnGameStateChanged(GameState state, EventCenter.GameStateFlags flags)
+        {
+            bool active = state == GameState.Frontstage;
+            if (_active == active) return;
+            _active = active;
+            _view.SetActive(active);
         }
 
         public PlayerOutput Tick(in PlayerInputContext ctx)
@@ -26,13 +56,13 @@ namespace Unfinished.Logic.Actor
             if (ctx.State != GameState.Frontstage)
             {
                 ResetMotion();
-                return new PlayerOutput(false, false, false, 0, false, _doorTouched);
+                return new PlayerOutput(false, false, 0, false, _doorTouched);
             }
 
             if (ctx.OutOfScreen)
             {
                 ResetMotion();
-                return new PlayerOutput(true, false, false, 0, true, _doorTouched);
+                return new PlayerOutput(false, false, 0, true, _doorTouched);
             }
 
             if (ctx.IsGrounded) _isJumping = false;
@@ -50,7 +80,7 @@ namespace Unfinished.Logic.Actor
                 _motor.SetVelocityY(_config.jumpSpeed);
             }
 
-            return new PlayerOutput(true, _isJumping, _isMoving, _facing, false, _doorTouched);
+            return new PlayerOutput(_isJumping, _isMoving, _facing, false, _doorTouched);
         }
 
         private void ResetMotion()

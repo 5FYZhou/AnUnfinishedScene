@@ -1,11 +1,12 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using Unfinished.Data;
 using Unfinished.Logic;
 
 namespace Unfinished.Presentation
 {
-    public class CreatShadow : MonoBehaviour
+    public class CreatShadow : MonoBehaviour, IShadowView
     {
         public MatSprite_SO database;
 
@@ -15,71 +16,110 @@ namespace Unfinished.Presentation
         public Vector3 offset = Vector3.zero;
         public Light spotLight;
         public LayerMask curtainLayer;
-        public Quaternion initialRot;
 
-        //影子对皮影 键是影子 值是皮影
-        private Dictionary<GameObject, GameObject> shadows = new();
-        private bool _inFrontstage;
+        private readonly Dictionary<int, GameObject> shadows = new();
+        private Renderer[] _renderers;
+        private int _scanIndex;
+        private int _levelId;
+        private Vector3 _lightPos;
+        private Vector3 _curtainOrigin;
+        private Vector3 _curtainNormal;
+        private ShadowLogic _logic;
 
         private void OnEnable()
         {
-            EventCenter.GameStateChanged += OnGameStateChanged;
+            _logic ??= new ShadowLogic(this);
+            _logic.Subscribe();
         }
 
         private void OnDisable()
         {
-            EventCenter.GameStateChanged -= OnGameStateChanged;
-            Clear();
+            _logic?.Unsubscribe();
         }
 
-        private void OnGameStateChanged(GameState state, EventCenter.GameStateFlags flags)
+        public void Show()
         {
-            if (state != GameState.Frontstage && state != GameState.Backstage) return;
-            bool inFrontstage = state == GameState.Frontstage;
-            if (_inFrontstage == inFrontstage) return;
-            _inFrontstage = inFrontstage;
-
-            if (inFrontstage)
-                Generate();
-            else
-                Clear();
-        }
-
-        private void Generate()
-        {
-            if (database == null)
+            foreach (var pair in shadows)
             {
-                Debug.LogError("MatSprite_SO 未设置");
+                if (pair.Value != null) pair.Value.SetActive(false);
+            }
+
+            _renderers = FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+            _scanIndex = 0;
+            if (!SceneName.TryGetLevelId(SceneManager.GetActiveScene().name, out _levelId))
+            {
+                Debug.LogError("CreatShadow: 当前场景不是合法关卡名，跳过影子生成", this);
+                _renderers = null;
                 return;
             }
 
-            Clear();
+            _curtainOrigin = curtain.transform.position;
+            _lightPos = spotLight.transform.position;
+            _curtainNormal = _curtainOrigin - _lightPos;
+        }
 
-            Renderer[] renderers = FindObjectsByType<Renderer>(FindObjectsSortMode.None);
-
-            foreach (var r in renderers)
+        public void Hide()
+        {
+            foreach (var pair in shadows)
             {
-                string targetName = r.gameObject.name;
-
-                foreach (var pair in database.pairs)
-                {
-                    if (IsNameMatch(targetName, pair))
-                    {
-                        Vector3 shadowPos = ProjectToCurtain(spotLight.transform, r.transform, curtainLayer);
-                        if (shadowPos != Vector3.zero)
-                        {
-                            float angle = r.gameObject.transform.eulerAngles.x - 90;
-                            angle *= r.gameObject.transform.eulerAngles.z == 90 ? 1 : -1;
-
-                            Quaternion rot = r.gameObject.transform.rotation;
-                            r.gameObject.transform.rotation = initialRot;
-                            Create2DItem(pair, shadowPos + offset, targetName, r.gameObject, angle);
-                            r.gameObject.transform.rotation = rot;
-                        }
-                        break;
-                    }
-                }
+                if (pair.Value != null) pair.Value.SetActive(false);
             }
+        }
+
+        public bool TryGetNextProjectionInput(out ShadowProjectionInput input)
+        {
+            while (_renderers != null && _scanIndex < _renderers.Length)
+            {
+                Renderer r = _renderers[_scanIndex++];
+                if (r == null) continue;
+
+                GameObject source = r.gameObject;
+                if (!ShadowMappings.TryResolve(_levelId, source.name, out ShadowMapping mapping)) continue;
+
+                input = new ShadowProjectionInput(source.GetInstanceID(), source.name, _lightPos,
+                    _curtainOrigin, _curtainNormal, r.transform.position, r.bounds.min, r.bounds.max,
+                    offset, in mapping);
+                return true;
+            }
+
+            input = default;
+            return false;
+        }
+
+        public void ApplyProjection(in ShadowProjectionOutput output)
+        {
+            if (!output.Hit) return;
+
+            if (!shadows.TryGetValue(output.CasterKey, out GameObject shadowGo))
+            {
+                Sprite sprite = ResolveSprite(output.Mapping.SpriteId);
+                if (sprite == null)
+                {
+                    Debug.LogError($"CreatShadow: 图片 id「{output.Mapping.SpriteId}」未在 SO 中找到", this);
+                    return;
+                }
+
+                shadowGo = Create2DItem(in output, sprite);
+                shadows.Add(output.CasterKey, shadowGo);
+            }
+            else
+            {
+                RefreshShadow(shadowGo, in output);
+            }
+
+            shadowGo.SetActive(true);
+        }
+
+        private Sprite ResolveSprite(string spriteId)
+        {
+            if (string.IsNullOrEmpty(spriteId) || database == null || database.pairs == null) return null;
+
+            for (int i = 0; i < database.pairs.Count; i++)
+            {
+                if (database.pairs[i].name == spriteId)
+                    return database.pairs[i].sprite;
+            }
+            return null;
         }
 
         private bool IsNameMatch(string goName, MaterialSpritePair pair)
@@ -90,45 +130,61 @@ namespace Unfinished.Presentation
             return goName.Contains(pair.name);
         }
 
-        private void Create2DItem(MaterialSpritePair pair, Vector3 position, string sourceName, GameObject parentObj, float angle)
+        private GameObject Create2DItem(in ShadowProjectionOutput output, Sprite sprite)
         {
-            Sprite sprite = pair.sprite;
-            bool isTrigger = pair.isTrigger;
-            string shadowTag = pair.tag;
-
-            GameObject go = new GameObject("2D_" + sourceName);
+            GameObject go = new GameObject("2D_" + output.CasterName);
             if (parent) go.transform.SetParent(parent);
 
-            go.transform.position = position;
-            go.layer = isTrigger ? LayerMask.NameToLayer("Default") : LayerMask.NameToLayer("Ground");
-            go.transform.eulerAngles = new Vector3(0f, 0f, angle);
+            go.transform.position = output.Position;
+            go.layer = output.Mapping.IsTrigger
+                ? LayerMask.NameToLayer("Default")
+                : LayerMask.NameToLayer("Ground");
 
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = sprite;
-            sr.sortingOrder = pair.orderInLayer;
+            sr.sortingOrder = output.Mapping.OrderInLayer;
             //皮影戏：幕前观众看到的影子应是幕后(灯侧)看皮影的左右镜像。
             //SpriteRenderer 默认把原图正面朝幕前相机显示，与幕后看到的皮影同向，
             //故水平翻转一次，恢复"幕后麦穗朝左 -> 幕前影子麦穗朝右"的镜像关系。
             sr.flipX = true;
 
-            ApplySpriteScale(sr, parentObj);
-            ApplyCollider(go, isTrigger, shadowTag);
-
-            shadows.Add(go, parentObj);
+            ApplySpriteScale(sr, in output);
+            ApplyCollider(go, output.Mapping.IsTrigger, output.Mapping.Tag);
+            return go;
         }
 
-        private void Clear()
+        private void RefreshShadow(GameObject shadowGo, in ShadowProjectionOutput output)
         {
-            foreach (var go in shadows)
+            shadowGo.transform.position = output.Position;
+            SpriteRenderer sr = shadowGo.GetComponent<SpriteRenderer>();
+            if (sr != null) ApplySpriteScale(sr, in output);
+        }
+
+        private void ApplySpriteScale(SpriteRenderer sr, in ShadowProjectionOutput output)
+        {
+            Vector2 spriteSize = sr.sprite.bounds.size;
+
+            sr.transform.localScale = new Vector3(
+                output.Size.x / spriteSize.x,
+                output.Size.y / spriteSize.y,
+                1f
+            );
+        }
+        private void ApplyCollider(GameObject go, bool isTrigger, string shadowTag)
+        {
+            var collider = go.AddComponent<BoxCollider2D>();
+            collider.isTrigger = isTrigger;
+
+            string tag = string.IsNullOrEmpty(shadowTag) ? "Untagged" : shadowTag;
+            try
             {
-                if (go.Key)
-                {
-                    if (go.Value != null)
-                        go.Value.SetActive(true);
-                    Destroy(go.Key);
-                }
+                go.tag = tag;
             }
-            shadows.Clear();
+            catch (UnityException)
+            {
+                Debug.LogWarning($"CreatShadow: Tag \"{tag}\" 不存在，影子改用 Untagged", go);
+                go.tag = "Untagged";
+            }
         }
 
 #if UNITY_EDITOR
@@ -173,101 +229,5 @@ namespace Unfinished.Presentation
             }
         }
 #endif
-
-        private Vector3 ProjectToCurtain(Transform lightTf, Transform shadowCaster, LayerMask curtainMask)
-        {
-            Vector3 dir = (shadowCaster.position - lightTf.position).normalized;
-            Ray ray = new Ray(lightTf.position, dir);
-
-            if (Physics.Raycast(ray, out RaycastHit hit, 100f, curtainMask))
-                return hit.point;
-
-            return Vector3.zero;
-        }
-
-        //只给影子加一个多边形碰撞体，不再生成 player / key / door 相关逻辑
-        private void ApplyCollider(GameObject go, bool isTrigger, string shadowTag)
-        {
-            var collider = go.AddComponent<BoxCollider2D>();
-            collider.isTrigger = isTrigger;
-
-            string tag = string.IsNullOrEmpty(shadowTag) ? "Untagged" : shadowTag;
-            try
-            {
-                go.tag = tag;
-            }
-            catch (UnityException)
-            {
-                Debug.LogWarning($"CreatShadow: Tag \"{tag}\" 不存在，影子改用 Untagged", go);
-                go.tag = "Untagged";
-            }
-        }
-
-        #region 缩放
-        private Vector3[] GetBoundsCorners(Bounds b)
-        {
-            Vector3 c = b.center;
-            Vector3 e = b.extents;
-
-            return new Vector3[]
-            {
-            c + new Vector3( e.x,  e.y,  e.z),
-            c + new Vector3( e.x,  e.y, -e.z),
-            c + new Vector3( e.x, -e.y,  e.z),
-            c + new Vector3( e.x, -e.y, -e.z),
-            c + new Vector3(-e.x,  e.y,  e.z),
-            c + new Vector3(-e.x,  e.y, -e.z),
-            c + new Vector3(-e.x, -e.y,  e.z),
-            c + new Vector3(-e.x, -e.y, -e.z),
-            };
-        }
-
-        private void ApplySpriteScale(SpriteRenderer sr, GameObject parentObj)
-        {
-            Renderer r = parentObj.GetComponent<Renderer>();
-            if (!r) return;
-
-            Bounds worldBounds = r.bounds;
-            Vector3[] corners = GetBoundsCorners(worldBounds);
-
-            Vector3 planeNormal = (curtain.transform.position - spotLight.transform.position).normalized;
-            Vector3 planeRight = Vector3.Cross(Vector3.up, planeNormal).normalized;
-            Vector3 planeUp = Vector3.Cross(planeNormal, planeRight).normalized;
-
-            Plane curtainPlane = new Plane(planeNormal, curtain.transform.position);
-
-            Vector2 min = new(float.MaxValue, float.MaxValue);
-            Vector2 max = new(float.MinValue, float.MinValue);
-
-            foreach (var corner in corners)
-            {
-                Vector3 dir = (corner - spotLight.transform.position).normalized;
-                Ray ray = new Ray(spotLight.transform.position, dir);
-
-                if (curtainPlane.Raycast(ray, out float enter))
-                {
-                    Vector3 hit = ray.GetPoint(enter);
-                    Vector3 toPoint = hit - curtain.transform.position;
-
-                    float x = Vector3.Dot(toPoint, planeRight);
-                    float y = Vector3.Dot(toPoint, planeUp);
-
-                    min.x = Mathf.Min(min.x, x);
-                    min.y = Mathf.Min(min.y, y);
-                    max.x = Mathf.Max(max.x, x);
-                    max.y = Mathf.Max(max.y, y);
-                }
-            }
-
-            Vector2 worldSize = max - min;
-            Vector2 spriteSize = sr.sprite.bounds.size;
-
-            sr.transform.localScale = new Vector3(
-                worldSize.x / spriteSize.x,
-                worldSize.y / spriteSize.y,
-                1f
-            );
-        }
-        #endregion
     }
 }

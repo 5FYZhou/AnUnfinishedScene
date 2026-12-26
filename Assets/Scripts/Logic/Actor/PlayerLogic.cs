@@ -14,6 +14,7 @@ namespace Unfinished.Logic.Actor
         private int _facing;
         private bool _doorTouched;
         private bool _subscribed;
+        private GameState _state;
         private bool _active;
 
         public PlayerLogic(PlayerConfig_SO config, IMoveMotor motor, IPlayerView view)
@@ -28,6 +29,7 @@ namespace Unfinished.Logic.Actor
             if (_subscribed) return;
             _subscribed = true;
             EventCenter.GameStateChanged += OnGameStateChanged;
+            _state = initialState;
             _active = initialState == GameState.Frontstage;
             _view.SetActive(_active);
         }
@@ -43,6 +45,7 @@ namespace Unfinished.Logic.Actor
 
         private void OnGameStateChanged(GameState state, EventCenter.GameStateFlags flags)
         {
+            _state = state;
             bool active = state == GameState.Frontstage;
             if (_active == active) return;
             _active = active;
@@ -53,7 +56,7 @@ namespace Unfinished.Logic.Actor
         {
             _doorTouched = ctx.DoorTouched;
 
-            if (ctx.State != GameState.Frontstage)
+            if (_state != GameState.Frontstage)
             {
                 ResetMotion();
                 return new PlayerOutput(false, false, 0, false, _doorTouched);

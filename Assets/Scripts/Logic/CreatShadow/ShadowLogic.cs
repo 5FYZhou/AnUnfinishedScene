@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Unfinished.Logic
+namespace Unfinished.Logic.CreatShadow
 {
     public sealed class ShadowLogic
     {

@@ -91,7 +91,6 @@ public sealed class PlayerController : MonoBehaviour, ISceneRoot, IPhysicsTicked
         bool grounded = _motor.SampleGround();
         PlayerInputContext ctx = new PlayerInputContext(
             deltaTime,
-            _root.GameManager.CurrentState,
             input,
             grounded,
             CheckOutOfScreen(),

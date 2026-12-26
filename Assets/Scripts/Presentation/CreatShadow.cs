@@ -3,8 +3,9 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Unfinished.Data;
 using Unfinished.Logic;
+using Unfinished.Logic.CreatShadow;
 
-namespace Unfinished.Presentation
+namespace Unfinished.Presentation.CreatShadow
 {
     public class CreatShadow : MonoBehaviour, IShadowView
     {

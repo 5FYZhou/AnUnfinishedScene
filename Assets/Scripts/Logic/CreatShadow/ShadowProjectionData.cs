@@ -1,7 +1,7 @@
 using Unfinished.Data;
 using UnityEngine;
 
-namespace Unfinished.Logic
+namespace Unfinished.Logic.CreatShadow
 {
     /// <summary>单个皮影的投影输入，只含纯值与纯数据</summary>
     public readonly struct ShadowProjectionInput

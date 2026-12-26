@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Unfinished.Logic
+namespace Unfinished.Logic.CreatShadow
 {
     /// <summary>幕布平面：过 Origin，Normal 为法线，Right/Up 为平面内正交基</summary>
     public readonly struct CurtainPlane

@@ -126,6 +126,7 @@ namespace Unfinished.Presentation.Root
                 catch (Exception ex)
                 {
                     Debug.LogException(ex);
+                    UnregisterSceneRoot(batch[i]);
                 }
             }
         }

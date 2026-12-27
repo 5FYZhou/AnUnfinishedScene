@@ -1,106 +1,93 @@
 ﻿using UnityEngine;
-using UnityEngine.Device;
+using Unfinished.Data;
 using Unfinished.Logic;
+using Unfinished.Logic.CameraMotion;
 using Unfinished.Presentation.Root;
 
 namespace Unfinished.Presentation
 {
-    public class CameraController : MonoBehaviour, ISceneRoot, IRenderTicked
+    public class CameraController : MonoBehaviour, ISceneRoot, IRenderTicked, ICameraView
     {
         public int Order => SceneOrder.Camera;
 
         private GameRoot _root;
+        private CameraLogic _logic;
 
         private void OnEnable() => GameRoot.Instance.RegisterSceneRoot(this);
-        private void OnDisable() => GameRoot.Instance.UnregisterSceneRoot(this);
 
-        public void Attach() => _root = GameRoot.Instance;
-
-        public Camera mainCam;
-        public Camera screenCam;
-
-        public RenderTexture screenRT;
-
-        public Transform screenViewPoint;
-
-        public float flyTime = 0.6f;
-        public AnimationCurve flyCurve;
-
-        bool inScreenView = false;
-        bool _flying = false;
-        bool _targetScreenView = false;
-        float _flightElapsed = 0f;
-
-        Vector3 _flightStartPos;
-        Quaternion _flightStartRot;
-        Vector3 _backstagePos;
-        Quaternion _backstageRot;
-
-        void Start()
+        private void OnDisable()
         {
-            // 初始状态
-            mainCam.enabled = true;
-            screenCam.enabled = false;
+            GameRoot.Instance.UnregisterSceneRoot(this);
+            _logic = null;
+        }
+
+        public void Attach()
+        {
+            _root = GameRoot.Instance;
+
+            CameraFlightConfig config = CameraFlightDefaults.Create()
+                .WithBackstage(ToPose(mainCam.transform))
+                .WithDuration(flyTime);
+
+            if (screenViewPoint != null)
+                config = config.WithFrontstage(ToPose(screenViewPoint));
+            if (flyCurve != null)
+                config = config.WithCurve(SampleCurve(flyCurve));
+
+            _logic = new CameraLogic(in config, _root.GameManager, this);
+            UseScreenCamera(false);
         }
 
         public void RenderTick(float deltaTime, in InputSnapshot input)
         {
-            GameState state = _root.GameManager.CurrentState;
+            _logic?.Tick(deltaTime, in input);
+        }
 
-            if (!_flying && input.TabPressed &&
-                (state == GameState.Backstage || state == GameState.Frontstage))
+        public void SetPose(in CameraPose pose)
+        {
+            Vec3 p = pose.Position;
+            Quat r = pose.Rotation;
+            mainCam.transform.position = new Vector3(p.X, p.Y, p.Z);
+            mainCam.transform.rotation = new Quaternion(r.X, r.Y, r.Z, r.W);
+        }
+
+        public void UseScreenCamera(bool useScreenCamera)
+        {
+            if (useScreenCamera)
             {
-                _flying = true;
-                _targetScreenView = !inScreenView;
-                _flightElapsed = 0f;
-                _flightStartPos = mainCam.transform.position;
-                _flightStartRot = mainCam.transform.rotation;
-                if (!inScreenView)
-                {
-                    _backstagePos = _flightStartPos;
-                    _backstageRot = _flightStartRot;
-                }
-
-                if (!_targetScreenView)
-                {
-                    // 切回 Main Camera
-                    screenCam.enabled = false;
-                    screenCam.targetTexture = screenRT;
-                    mainCam.enabled = true;
-                }
-
-                _root.GameManager.ChangeState(GameState.CameraSwitching);
-                return;
-            }
-
-            if (!_flying || state != GameState.CameraSwitching) return;
-
-            _flightElapsed += deltaTime;
-            float t = Mathf.Clamp01(_flightElapsed / flyTime);
-            float k = flyCurve.Evaluate(t);
-
-            Vector3 endPos = _targetScreenView ? screenViewPoint.position : _backstagePos;
-            Quaternion endRot = _targetScreenView ? screenViewPoint.rotation : _backstageRot;
-            mainCam.transform.position = Vector3.Lerp(_flightStartPos, endPos, k);
-            mainCam.transform.rotation = Quaternion.Slerp(_flightStartRot, endRot, k);
-
-            if (t < 1f) return;
-
-            mainCam.transform.position = endPos;
-            mainCam.transform.rotation = endRot;
-
-            if (_targetScreenView)
-            {
-                // 切到 Screen Camera
                 mainCam.enabled = false;
                 screenCam.targetTexture = null;
                 screenCam.enabled = true;
             }
-
-            inScreenView = _targetScreenView;
-            _flying = false;
-
-            _root.GameManager.ChangeState(inScreenView ? GameState.Frontstage : GameState.Backstage);
+            else
+            {
+                screenCam.enabled = false;
+                screenCam.targetTexture = screenRT;
+                mainCam.enabled = true;
+            }
         }
+
+        private static CameraPose ToPose(Transform tf) =>
+            new CameraPose(
+                new Vec3(tf.position.x, tf.position.y, tf.position.z),
+                new Quat(tf.rotation.x, tf.rotation.y, tf.rotation.z, tf.rotation.w));
+
+        private static float[] SampleCurve(AnimationCurve curve)
+        {
+            const int count = 101;
+            float[] samples = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                samples[i] = curve.Evaluate((float)i / (count - 1));
+            }
+            return samples;
+        }
+
+        public Camera mainCam;
+        public Camera screenCam;
+        public RenderTexture screenRT;
+        public Transform screenViewPoint;
+        public float flyTime = 0.6f;
+        public AnimationCurve flyCurve;
     }
 }

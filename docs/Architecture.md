@@ -82,20 +82,19 @@ Unity Transform / Rigidbody / UI  或  OpenGL 模型矩阵 / 渲染管线
 
 ## 分支策略与协作边界
 
-当前远端 `origin/main` 有同伴协作，因此 **`main` 保持原始单 Unity 项目结构，本次重构不合并进 `main`**。
+当前远端 `origin/main` 有同伴协作，因此 **`main` 保持原始单 Unity 项目结构，本次重构不合并进 `main`**。共享架构独立为 `Graphics` 分支并推送到远端。
 
 | 分支 | 结构 | 用途 |
 |---|---|---|
 | `main`（= `origin/main`） | 根目录 `Assets/`、`Packages/`、`ProjectSettings/` | 同伴协作的单 Unity 项目，保持不动 |
-| `FY/refactor` | `LogicCore/`、`UnityProject/`、`OpenGLProject/`、`docs/` | 共享架构重构分支，日常在此开发 |
-| `master`、`temp` | OpenGL 历史提交树 | 从原 Graphics_Game 仓库迁入的归档分支，保留完整提交图 |
-| `opengl-stash-archive` | OpenGL stash 对象 | 从原 Graphics_Game 仓库迁入的 stash 归档 |
+| `Graphics`（= `origin/Graphics`） | `LogicCore/`、`UnityProject/`、`OpenGLProject/`、`docs/` | 共享架构主分支：逻辑核心 + Unity / OpenGL 双表现层，日常在此开发 |
+| `FY/refactor` | 根目录 `Assets/`、`Packages/`、`ProjectSettings/` | Unity 侧逻辑分层重构历史，停在 `3410908` |
 
 规则：
-1. 不把 `FY/refactor` 合并进 `main`，除非团队统一约定迁移并通知所有人重新添加 `UnityProject` 目录为 Unity 项目根。
-2. 同伴在 `main` 上新增的逻辑改动，需定期 `git merge main` 到 `FY/refactor`，再同步到 `LogicCore` 并重新生成 DLL。
+1. 不把 `Graphics` 合并进 `main`，除非团队统一约定迁移并通知所有人重新添加 `UnityProject` 目录为 Unity 项目根。
+2. 同伴在 `main` 上新增的逻辑改动，需定期 `git merge main` 到 `Graphics`，再同步到 `LogicCore` 并重新生成 DLL。
 3. **切换分支前必须先关闭 Unity 编辑器**：Unity 打开 `UnityProject/` 时切到 `main`，会锁住 `UnityProject/Library/` 等生成物，且 `main` 的旧 `.gitignore` 只忽略根目录生成物，导致数千个未跟踪残留文件。
-4. 从 `main` 切回 `FY/refactor` 后，Unity Hub 需打开 `D:/UnityProjects/AnUnfinishedScene/UnityProject`；若误开仓库根目录，Unity 会生成空项目。
+4. 在 `Graphics` 分支上，Unity Hub 需打开 `D:/UnityProjects/AnUnfinishedScene/UnityProject`；若误开仓库根目录，Unity 会生成空项目。
 
 ## 开发、编译与提交流程
 

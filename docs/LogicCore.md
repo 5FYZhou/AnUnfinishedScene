@@ -112,7 +112,7 @@ Unity 表现层通过 `using Numerics = System.Numerics;` 别名区分同名类�
    ```
 4. 重开或刷新 Unity 以加载新 DLL。
 5. 提交源码 + DLL（+ Unity 重新生成的 `.meta`，如有）。
-6. 若改动来自 `main` 上同伴的逻辑修改，先在 `FY/refactor` 合并 `main`，再迁移到 `LogicCore`，避免规则分叉。
+6. 若改动来自 `main` 上同伴的逻辑修改，先在 `Graphics` 合并 `main`，再迁移到 `LogicCore`，避免规则分叉。
 
 ## 独立测试
 

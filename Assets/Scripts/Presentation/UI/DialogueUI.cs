@@ -6,43 +6,32 @@ using UnityEngine;
 
 namespace Unfinished.Presentation.UI
 {
-    public class DialogueUI : MonoBehaviour, ISceneRoot, IRenderTicked
+    public class DialogueUI : MonoBehaviour
     {
-        public int Order => SceneOrder.Entry + 1;
-
-        private void OnEnable() => GameRoot.Instance.RegisterSceneRoot(this);
-        private void OnDisable() => GameRoot.Instance.UnregisterSceneRoot(this);
-
         [Tooltip("开场对话内容 SO；留空或没有句子时直接结束对话")]
         public Dialogue_SO dialogue;
 
         [Tooltip("对话文本组件，拖入 Dialogue 下的 Text (TMP)")]
         public TMP_Text textComponent;
 
-        [Tooltip("对话面板根节点；留空则用本组件所在节点")]
-        public GameObject dialogueRoot;
-
         [Tooltip("逐字出现速度（字/秒）")]
         [Min(1f)]
         public float charsPerSecond = 30f;
 
         private GameRoot _gameRoot;
-        private GameObject _root;
-        private bool _attached;
+        private bool _initialized;
         private bool _finished;
         private int _sentenceIndex;
         private string _current = string.Empty;
         private float _visibleChars;
         private int _shownChars;
 
-        public void Attach()
+        public void Init()
         {
-            if (_attached) return;
-            _attached = true;
+            if (_initialized) return;
+            _initialized = true;
 
             _gameRoot = GameRoot.Instance;
-            _root = dialogueRoot != null ? dialogueRoot : gameObject;
-            _root.SetActive(true);
 
             if (textComponent == null)
             {
@@ -58,13 +47,13 @@ namespace Unfinished.Presentation.UI
                 return;
             }
 
-            _gameRoot.GameManager.ChangeState(GameState.Dialogue);
+            if (_gameRoot != null) _gameRoot.GameManager.ChangeState(GameState.Dialogue);
             StartSentence(first);
         }
 
-        public void RenderTick(float deltaTime, in InputSnapshot input)
+        public void Tick(float deltaTime, in InputSnapshot input)
         {
-            if (!_attached || _finished) return;
+            if (!_initialized || _finished) return;
 
             if (_shownChars < _current.Length)
             {
@@ -122,7 +111,6 @@ namespace Unfinished.Presentation.UI
         private void Finish()
         {
             _finished = true;
-            if (_root != null) _root.SetActive(false);
             if (_gameRoot != null) _gameRoot.GameManager.ChangeState(GameState.Backstage);
         }
 

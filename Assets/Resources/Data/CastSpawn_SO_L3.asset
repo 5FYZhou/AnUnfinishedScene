@@ -13,12 +13,5 @@ MonoBehaviour:
   m_Name: CastSpawn_SO_L3
   m_EditorClassIdentifier: 
   casts:
-  - castName: L3_Plank
-    prefab: {fileID: 100000, guid: 38720017827b4ed2901ccdf9d31cb0a2, type: 3}
-    iconPath: Sprite/Level03_Duel/Props/Plank_Color
-    isMovable: 1
-    tag: Untagged
-    scaleXYZ: {x: 0.25966668, y: 0.7863707, z: 0.037}
-    initPosition: {x: 12.391, y: -3.491, z: 4.249}
-    BorderXY: {x: 4, y: 2.2}
-    BorderZ: {x: 0.6, y: 2}
+  - prefab: {fileID: 100000, guid: 38720017827b4ed2901ccdf9d31cb0a2, type: 3}
+    sprite: {fileID: 21300000, guid: 9e10540e146bd0f4c825bafcae2fde12, type: 3}

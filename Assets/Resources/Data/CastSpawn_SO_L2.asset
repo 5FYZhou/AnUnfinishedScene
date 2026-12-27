@@ -13,30 +13,9 @@ MonoBehaviour:
   m_Name: CastSpawn_SO_L2
   m_EditorClassIdentifier: 
   casts:
-  - castName: L2_Plank
-    prefab: {fileID: 100000, guid: bdc2b85283d24b898b21a49d74572e97, type: 3}
-    iconPath: Sprite/Level02_Rain/Props/Plank_Color
-    isMovable: 1
-    tag: Untagged
-    scaleXYZ: {x: 0.25966668, y: 0.7863707, z: 0.037}
-    initPosition: {x: 12.391, y: -3.491, z: 4.249}
-    BorderXY: {x: 4, y: 2.2}
-    BorderZ: {x: 0.6, y: 2}
-  - castName: L2_Rack
-    prefab: {fileID: 100000, guid: 1386e0b907814eacb281390cc2ee58eb, type: 3}
-    iconPath: Sprite/Level02_Rain/Props/Rack_Color
-    isMovable: 1
-    tag: Untagged
-    scaleXYZ: {x: 0.16366667, y: 0.7863707, z: 0.17866667}
-    initPosition: {x: 10.5, y: -3.05, z: 4.4}
-    BorderXY: {x: 4, y: 2.2}
-    BorderZ: {x: 0.6, y: 2}
-  - castName: L2_Vat
-    prefab: {fileID: 100000, guid: 495409040d454427ad88c21c167a0a07, type: 3}
-    iconPath: Sprite/Level02_Rain/Props/Vat_Color
-    isMovable: 1
-    tag: Untagged
-    scaleXYZ: {x: 0.186, y: 0.7863707, z: 0.15466666}
-    initPosition: {x: 14.05, y: -3.15, z: 4.4}
-    BorderXY: {x: 4, y: 2.2}
-    BorderZ: {x: 0.6, y: 2}
+  - prefab: {fileID: 100000, guid: bdc2b85283d24b898b21a49d74572e97, type: 3}
+    sprite: {fileID: 21300000, guid: 9246175616cf497478495e1d2f9ba620, type: 3}
+  - prefab: {fileID: 100000, guid: 1386e0b907814eacb281390cc2ee58eb, type: 3}
+    sprite: {fileID: 21300000, guid: 1fe7794748893354dbb62d2c1cd5cd44, type: 3}
+  - prefab: {fileID: 100000, guid: 495409040d454427ad88c21c167a0a07, type: 3}
+    sprite: {fileID: 21300000, guid: 92dc24dc1ed1cad4dbac69e52b3c0b8e, type: 3}

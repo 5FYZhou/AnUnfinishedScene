@@ -1,0 +1,8 @@
+# Paper level Level_1
+newmtl Level_1_01_Courtyard_Wall
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.321000
+map_Kd ../textures/Level_1_01_Courtyard_Wall.png

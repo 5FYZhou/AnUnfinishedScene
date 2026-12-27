@@ -1,0 +1,62 @@
+# Paper level Level_3
+newmtl Level_3_Paper_Rod
+Ka 1.000000 1.000000 1.000000
+Kd 0.100300 0.033104 0.010000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+newmtl Level_3_Plank_Color
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_3_Plank_Color.png
+newmtl Level_3_01_Mountains
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_3_01_Mountains.png
+newmtl Level_3_02_Town
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_3_02_Town.png
+newmtl Level_3_03_Pine
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_3_03_Pine.png
+newmtl Level_3_04_Bank
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_3_04_Bank.png
+newmtl Level_3_05_Dais
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_3_05_Dais.png
+newmtl Level_3_06_Grass
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_3_06_Grass.png
+newmtl Level_3_07_Rooster
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_3_07_Rooster.png

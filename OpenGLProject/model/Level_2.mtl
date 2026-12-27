@@ -1,0 +1,97 @@
+# Paper level Level_2
+newmtl Level_2_Paper_Rod
+Ka 1.000000 1.000000 1.000000
+Kd 0.100300 0.033104 0.010000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+newmtl Level_2_Vat_Color
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_2_Vat_Color.png
+newmtl Level_2_Plank_Color
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_2_Plank_Color.png
+newmtl Level_2_Rack_Color
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_2_Rack_Color.png
+newmtl Level_2_01_CloudFar
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_2_01_CloudFar.png
+newmtl Level_2_02_CloudWest
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_2_02_CloudWest.png
+newmtl Level_2_03_CloudEast
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_2_03_CloudEast.png
+newmtl Level_2_04_FarBamboo
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_2_04_FarBamboo.png
+newmtl Level_2_05_Wall
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_2_05_Wall.png
+newmtl Level_2_06_Bamboo
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_2_06_Bamboo.png
+newmtl Level_2_07_LeftBank
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_2_07_LeftBank.png
+newmtl Level_2_08_RightBank
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_2_08_RightBank.png
+newmtl Level_2_09_Grass
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_2_09_Grass.png
+newmtl Level_2_10_Goal
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.000000 0.000000 0.000000
+d 1.000000
+cutoff 0.500000
+map_Kd textures/Level_2_10_Goal.png

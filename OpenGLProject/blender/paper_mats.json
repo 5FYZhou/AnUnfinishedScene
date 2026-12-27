@@ -1,0 +1,437 @@
+[
+  {
+    "level": "Level01_Sunlight",
+    "mat": "01_Courtyard_Wall",
+    "guid": "98d51a5f322b80942b50febda859507b",
+    "scale": [
+      0.909896,
+      0.47963
+    ],
+    "offset": [
+      0.044271,
+      0.134259
+    ],
+    "cutoff": 0.321,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level01_Sunlight\\Sprites_site\\01_Courtyard_Wall.png"
+  },
+  {
+    "level": "Level01_Sunlight",
+    "mat": "02_Left_Ground",
+    "guid": "4afd77089ccdcb1429fd74448fe0aabb",
+    "scale": [
+      0.391146,
+      0.227778
+    ],
+    "offset": [
+      0.0,
+      0.002778
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level01_Sunlight\\Sprites_site\\02_Left_Ground.png"
+  },
+  {
+    "level": "Level01_Sunlight",
+    "mat": "03_Right_Ground",
+    "guid": "f5be0c65a1a7fe44e86ba9a80899c21c",
+    "scale": [
+      0.453125,
+      0.227778
+    ],
+    "offset": [
+      0.546354,
+      0.002778
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level01_Sunlight\\Sprites_site\\03_Right_Ground.png"
+  },
+  {
+    "level": "Level01_Sunlight",
+    "mat": "04_High_Platform",
+    "guid": "41433d0c8562e5a498b2de7660f9ad83",
+    "scale": [
+      0.164583,
+      0.225926
+    ],
+    "offset": [
+      0.801042,
+      0.215741
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level01_Sunlight\\Sprites_site\\04_High_Platform.png"
+  },
+  {
+    "level": "Level01_Sunlight",
+    "mat": "05_Millet_Goal",
+    "guid": "39df00d668a92694fa47f4459331a62f",
+    "scale": [
+      0.0875,
+      0.208333
+    ],
+    "offset": [
+      0.846875,
+      0.434259
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level01_Sunlight\\Sprites_site\\05_Millet_Goal.png"
+  },
+  {
+    "level": "Level01_Sunlight",
+    "mat": "06_Grass_Stones",
+    "guid": "cee9784019d8d5548b0a5f7a50cb61c9",
+    "scale": [
+      0.085417,
+      0.086111
+    ],
+    "offset": [
+      0.059375,
+      0.219444
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level01_Sunlight\\Sprites_site\\06_Grass_Stones.png"
+  },
+  {
+    "level": "Level01_Sunlight",
+    "mat": "Plank_Color",
+    "guid": "6cb666497be9fdc47a1e244c9bd886e0",
+    "scale": [
+      0.979461,
+      0.855856
+    ],
+    "offset": [
+      0.01027,
+      0.072072
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level01_Sunlight\\Plank&Stone\\Plank_Color.png"
+  },
+  {
+    "level": "Level01_Sunlight",
+    "mat": "Stone_Color",
+    "guid": "ba589ee4de0d3624c9b18477b8b50f14",
+    "scale": [
+      0.973019,
+      0.941392
+    ],
+    "offset": [
+      0.013491,
+      0.029304
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level01_Sunlight\\Plank&Stone\\Stone_Color.png"
+  },
+  {
+    "level": "Level02_Rain",
+    "mat": "01_CloudFar",
+    "guid": "b39de986ffb9c264aacfddf1ab85c5fe",
+    "scale": [
+      0.324479,
+      0.142593
+    ],
+    "offset": [
+      0.410417,
+      0.748148
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level02_Rain\\Layers\\01_CloudFar.png"
+  },
+  {
+    "level": "Level02_Rain",
+    "mat": "02_CloudWest",
+    "guid": "168d71d076cc82746b963ea52eaf434b",
+    "scale": [
+      0.425521,
+      0.221296
+    ],
+    "offset": [
+      0.0,
+      0.778704
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level02_Rain\\Layers\\02_CloudWest.png"
+  },
+  {
+    "level": "Level02_Rain",
+    "mat": "03_CloudEast",
+    "guid": "6fa08220b88ce4849b8b0dfab60b8ccb",
+    "scale": [
+      0.358854,
+      0.20463
+    ],
+    "offset": [
+      0.641146,
+      0.79537
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level02_Rain\\Layers\\03_CloudEast.png"
+  },
+  {
+    "level": "Level02_Rain",
+    "mat": "04_FarBamboo",
+    "guid": "5b94b76d681b5c842b780775eda1b988",
+    "scale": [
+      0.338542,
+      0.562963
+    ],
+    "offset": [
+      0.661458,
+      0.231481
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level02_Rain\\Layers\\04_FarBamboo.png"
+  },
+  {
+    "level": "Level02_Rain",
+    "mat": "05_Wall",
+    "guid": "083cd42d04a9b794c9894052cf8d2d23",
+    "scale": [
+      1.0,
+      0.477778
+    ],
+    "offset": [
+      0.0,
+      0.166667
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level02_Rain\\Layers\\05_Wall.png"
+  },
+  {
+    "level": "Level02_Rain",
+    "mat": "06_Bamboo",
+    "guid": "6bdeaf2d11090a74985577e54bc96c95",
+    "scale": [
+      0.29375,
+      0.648148
+    ],
+    "offset": [
+      0.0,
+      0.201852
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level02_Rain\\Layers\\06_Bamboo.png"
+  },
+  {
+    "level": "Level02_Rain",
+    "mat": "07_LeftBank",
+    "guid": "6e486db77010b4740a4cf518554cb9c2",
+    "scale": [
+      0.493229,
+      0.259259
+    ],
+    "offset": [
+      0.0,
+      0.0
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level02_Rain\\Layers\\07_LeftBank.png"
+  },
+  {
+    "level": "Level02_Rain",
+    "mat": "08_RightBank",
+    "guid": "9d247a55f80ea094f87ef1754ab33779",
+    "scale": [
+      0.290625,
+      0.259259
+    ],
+    "offset": [
+      0.709375,
+      0.0
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level02_Rain\\Layers\\08_RightBank.png"
+  },
+  {
+    "level": "Level02_Rain",
+    "mat": "09_Grass",
+    "guid": "9dd5bbd84a2aeb44bac6091ec930718a",
+    "scale": [
+      0.069271,
+      0.080556
+    ],
+    "offset": [
+      0.011979,
+      0.247222
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level02_Rain\\Layers\\09_Grass.png"
+  },
+  {
+    "level": "Level02_Rain",
+    "mat": "10_Goal",
+    "guid": "b96eaf1b315170d43843ce3059421457",
+    "scale": [
+      0.111458,
+      0.166667
+    ],
+    "offset": [
+      0.861979,
+      0.248148
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level02_Rain\\Layers\\10_Goal.png"
+  },
+  {
+    "level": "Level02_Rain",
+    "mat": "Plank_Color",
+    "guid": "9246175616cf497478495e1d2f9ba620",
+    "scale": [
+      1.0,
+      1.0
+    ],
+    "offset": [
+      0.0,
+      0.0
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level02_Rain\\Props\\Plank_Color.png"
+  },
+  {
+    "level": "Level02_Rain",
+    "mat": "Rack_Color",
+    "guid": "1fe7794748893354dbb62d2c1cd5cd44",
+    "scale": [
+      1.0,
+      1.0
+    ],
+    "offset": [
+      0.0,
+      0.0
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level02_Rain\\Props\\Rack_Color.png"
+  },
+  {
+    "level": "Level02_Rain",
+    "mat": "Vat_Color",
+    "guid": "92dc24dc1ed1cad4dbac69e52b3c0b8e",
+    "scale": [
+      1.0,
+      1.0
+    ],
+    "offset": [
+      0.0,
+      0.0
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level02_Rain\\Props\\Vat_Color.png"
+  },
+  {
+    "level": "Level03_Duel",
+    "mat": "01_Mountains",
+    "guid": "1b008a00e067e2a4eb021044dc9076db",
+    "scale": [
+      1.0,
+      0.527778
+    ],
+    "offset": [
+      0.0,
+      0.0
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level03_Duel\\Layers\\01_Mountains.png"
+  },
+  {
+    "level": "Level03_Duel",
+    "mat": "02_Town",
+    "guid": "ba7570d84090b1440af20ef732b45d59",
+    "scale": [
+      0.439583,
+      0.377778
+    ],
+    "offset": [
+      0.000521,
+      0.237037
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level03_Duel\\Layers\\02_Town.png"
+  },
+  {
+    "level": "Level03_Duel",
+    "mat": "03_Pine",
+    "guid": "68f5c016a7e892e47ac5b7b6efe238c8",
+    "scale": [
+      0.434896,
+      0.649074
+    ],
+    "offset": [
+      0.0,
+      0.237963
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level03_Duel\\Layers\\03_Pine.png"
+  },
+  {
+    "level": "Level03_Duel",
+    "mat": "04_Bank",
+    "guid": "e2d41ec2a8bae76418a60537e3310b7c",
+    "scale": [
+      0.39375,
+      0.257407
+    ],
+    "offset": [
+      0.0,
+      0.0
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level03_Duel\\Layers\\04_Bank.png"
+  },
+  {
+    "level": "Level03_Duel",
+    "mat": "05_Dais",
+    "guid": "ebcbb4f486ee17f4595efabfe4d08243",
+    "scale": [
+      0.324479,
+      0.40463
+    ],
+    "offset": [
+      0.675521,
+      0.0
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level03_Duel\\Layers\\05_Dais.png"
+  },
+  {
+    "level": "Level03_Duel",
+    "mat": "06_Grass",
+    "guid": "485c6c655fc456745a9e587d27714bbf",
+    "scale": [
+      0.071354,
+      0.078704
+    ],
+    "offset": [
+      0.080208,
+      0.241667
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level03_Duel\\Layers\\06_Grass.png"
+  },
+  {
+    "level": "Level03_Duel",
+    "mat": "07_Rooster",
+    "guid": "201d0db0999c8224880df574d05bf003",
+    "scale": [
+      0.136458,
+      0.230556
+    ],
+    "offset": [
+      0.776042,
+      0.394444
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level03_Duel\\Layers\\07_Rooster.png"
+  },
+  {
+    "level": "Level03_Duel",
+    "mat": "Plank_Color",
+    "guid": "9e10540e146bd0f4c825bafcae2fde12",
+    "scale": [
+      1.0,
+      1.0
+    ],
+    "offset": [
+      0.0,
+      0.0
+    ],
+    "cutoff": 0.5,
+    "texture": "D:/UnityProjects/AnUnfinishedScene/Assets\\Resources\\Sprite\\Level03_Duel\\Props\\Plank_Color.png"
+  }
+]

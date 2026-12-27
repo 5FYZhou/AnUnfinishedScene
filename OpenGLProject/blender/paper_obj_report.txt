@@ -1,0 +1,11 @@
+Level_1: 12 meshes, 1320 verts, 1920 tris, 9 materials
+  02_Left_Ground: 1 meshes, 121 verts, 200 tris, 1 materials
+  06_Grass_Stones: 1 meshes, 121 verts, 200 tris, 1 materials
+  05_Millet_Goal: 1 meshes, 121 verts, 200 tris, 1 materials
+  04_High_Platform: 1 meshes, 121 verts, 200 tris, 1 materials
+  Stone_Color: 3 meshes, 297 verts, 360 tris, 2 materials
+  03_Right_Ground: 1 meshes, 121 verts, 200 tris, 1 materials
+  01_Courtyard_Wall: 1 meshes, 121 verts, 200 tris, 1 materials
+  Plank_Color: 3 meshes, 297 verts, 360 tris, 2 materials
+Level_2: 25 meshes, 2629 verts, 3560 tris, 14 materials
+Level_3: 12 meshes, 1320 verts, 1920 tris, 9 materials

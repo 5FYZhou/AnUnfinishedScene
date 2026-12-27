@@ -6,7 +6,7 @@ using Unfinished.Presentation.Root;
 
 namespace Unfinished.Presentation
 {
-    public class CameraController : MonoBehaviour, ISceneRoot, IRenderTicked, ICameraView
+    public class CameraController : MonoBehaviour, ISceneRoot, IRenderTicked
     {
         public int Order => SceneOrder.Camera;
 
@@ -34,16 +34,19 @@ namespace Unfinished.Presentation
             if (flyCurve != null)
                 config = config.WithCurve(SampleCurve(flyCurve));
 
-            _logic = new CameraLogic(in config, _root.GameManager, this);
-            UseScreenCamera(false);
+            _logic = new CameraLogic(in config, _root.GameManager);
+            ApplyCameraSwitch(false);
         }
 
         public void RenderTick(float deltaTime, in InputSnapshot input)
         {
-            _logic?.Tick(deltaTime, in input);
+            if (_logic == null) return;
+            CameraFrame frame = _logic.Tick(deltaTime, in input);
+            if (frame.HasPose) ApplyPose(in frame.Pose);
+            if (frame.SwitchCamera) ApplyCameraSwitch(frame.UseScreenCamera);
         }
 
-        public void SetPose(in CameraPose pose)
+        private void ApplyPose(in CameraPose pose)
         {
             Vec3 p = pose.Position;
             Quat r = pose.Rotation;
@@ -51,7 +54,7 @@ namespace Unfinished.Presentation
             mainCam.transform.rotation = new Quaternion(r.X, r.Y, r.Z, r.W);
         }
 
-        public void UseScreenCamera(bool useScreenCamera)
+        private void ApplyCameraSwitch(bool useScreenCamera)
         {
             if (useScreenCamera)
             {

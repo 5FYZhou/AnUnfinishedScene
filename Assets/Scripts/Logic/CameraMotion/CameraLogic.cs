@@ -8,7 +8,6 @@ namespace Unfinished.Logic.CameraMotion
     {
         private readonly CameraFlightConfig _config;
         private readonly GameManager _gameManager;
-        private readonly ICameraView _view;
 
         private bool _inScreenView;
         private bool _flying;
@@ -19,59 +18,58 @@ namespace Unfinished.Logic.CameraMotion
         private CameraPose _frontstage;
         private CameraPose _current;
 
-        public CameraLogic(in CameraFlightConfig config, GameManager gameManager, ICameraView view)
+        public CameraLogic(in CameraFlightConfig config, GameManager gameManager)
         {
             _config = config;
             _gameManager = gameManager ?? throw new ArgumentNullException(nameof(gameManager));
-            _view = view ?? throw new ArgumentNullException(nameof(view));
             _backstage = config.Backstage;
             _frontstage = config.Frontstage;
             _current = config.Backstage;
         }
 
-        public void Tick(float deltaTime, in InputSnapshot input)
+        public CameraFrame Tick(float deltaTime, in InputSnapshot input)
         {
             GameState state = _gameManager.CurrentState;
             if (!_flying && input.TabPressed &&
                 (state == GameState.Backstage || state == GameState.Frontstage))
             {
-                BeginFlight();
-                return;
+                return BeginFlight();
             }
 
-            if (!_flying) return;
+            if (!_flying) return default;
 
             _flightElapsed += deltaTime;
             float t = _config.Duration > 0f
                 ? Clamp01(_flightElapsed / _config.Duration)
                 : 1f;
-            float k = _config.Evaluate(t);
+            if (t < 1f)
+            {
+                float k = _config.Evaluate(t);
+                CameraPose end = _targetScreenView ? _frontstage : _backstage;
+                CameraPose pose = Interpolate(in _flightStart, in end, k);
+                _current = pose;
+                return new CameraFrame(true, in pose, false, false);
+            }
 
-            CameraPose end = _targetScreenView ? _frontstage : _backstage;
-            CameraPose pose = Interpolate(in _flightStart, in end, k);
-            _current = pose;
-            _view.SetPose(in pose);
-
-            if (t < 1f) return;
-
-            _view.SetPose(in end);
-            _current = end;
-            if (_targetScreenView) _view.UseScreenCamera(true);
-
+            CameraPose finalPose = _targetScreenView ? _frontstage : _backstage;
+            CameraFrame frame = new CameraFrame(true, in finalPose, _targetScreenView, true);
+            _current = finalPose;
             _inScreenView = _targetScreenView;
             _flying = false;
             _gameManager.ChangeState(_inScreenView ? GameState.Frontstage : GameState.Backstage);
+            return frame;
         }
 
-        private void BeginFlight()
+        private CameraFrame BeginFlight()
         {
             _flying = true;
             _targetScreenView = !_inScreenView;
             _flightElapsed = 0f;
             _flightStart = _current;
             if (!_inScreenView) _backstage = _flightStart;
-            if (!_targetScreenView) _view.UseScreenCamera(false);
+            bool switchCamera = !_targetScreenView;
             _gameManager.ChangeState(GameState.CameraSwitching);
+            return new CameraFrame(false, default, switchCamera, false);
         }
 
         private static float Clamp01(float value) =>

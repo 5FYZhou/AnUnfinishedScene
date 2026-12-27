@@ -42,6 +42,23 @@ namespace Unfinished.Data
         }
     }
 
+    public readonly struct CameraFrame
+    {
+        public readonly bool HasPose;
+        public readonly CameraPose Pose;
+        public readonly bool SwitchCamera;
+        public readonly bool UseScreenCamera;
+
+        public CameraFrame(bool hasPose, in CameraPose pose,
+            bool switchCamera, bool useScreenCamera)
+        {
+            HasPose = hasPose;
+            Pose = pose;
+            SwitchCamera = switchCamera;
+            UseScreenCamera = useScreenCamera;
+        }
+    }
+
     public readonly struct CameraFlightConfig
     {
         public readonly CameraPose Backstage;

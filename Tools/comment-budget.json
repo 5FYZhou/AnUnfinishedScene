@@ -1,6 +1,6 @@
 {
   "note": "注释预算表：每个文件的注释有效字符上限。只降不升；上调必须写明理由（个别文件定点上调该条目，全表重封印才跑 -Mode seal）。口径见 Docs/工程/注释规范.md §5。覆盖面：Assets/Scripts/** 的手写 C#，不含 Generated/。tagAllow 是白名单外 XML 标签的存量豁免（按文件计处数），同样只降不升。",
-  "sealedAt": "444fd77",
+  "sealedAt": "7f6e3ec",
   "sealedOn": "2026-12-27",
   "densityCap": 8.0,
   "files": {
@@ -40,6 +40,7 @@
     "Assets/Scripts/Presentation/CameraController.cs": 0,
     "Assets/Scripts/Presentation/CasterMoveController.cs": 0,
     "Assets/Scripts/Presentation/CreatShadow.cs": 132,
+    "Assets/Scripts/Presentation/Input/InputKeyMap.cs": 0,
     "Assets/Scripts/Presentation/Input/InputProvider.cs": 0,
     "Assets/Scripts/Presentation/ISceneRoot.cs": 275,
     "Assets/Scripts/Presentation/Root/GameRoot.cs": 344,

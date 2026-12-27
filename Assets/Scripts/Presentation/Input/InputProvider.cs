@@ -6,11 +6,17 @@ namespace Unfinished.Presentation.Input
 {
     public sealed class InputProvider
     {
+        private readonly InputKeyMap _map;
         private bool _gameplayEnabled = true;
         private bool _submitEnabled = true;
         private InputSnapshot _render;
         private InputSnapshot _step;
         private bool _jump;
+
+        public InputProvider(InputKeyMap map = null)
+        {
+            _map = map ?? new InputKeyMap();
+        }
 
         public InputSnapshot RenderSnapshot => _render;
         public InputSnapshot Snapshot => _step;
@@ -40,9 +46,9 @@ namespace Unfinished.Presentation.Input
             Mouse mouse = Mouse.current;
 
             bool clickPressed = mouse != null && mouse.leftButton.wasPressedThisFrame;
-            bool spacePressed = kb != null && kb.spaceKey.wasPressedThisFrame;
+            bool jumpPressed = kb != null && kb[_map.Jump].wasPressedThisFrame;
             Vector2 pointerPos = mouse != null ? mouse.position.ReadValue() : Vector2.zero;
-            bool submitPressed = clickPressed || spacePressed;
+            bool submitPressed = clickPressed || (kb != null && kb[_map.Submit].wasPressedThisFrame);
 
             if (!_gameplayEnabled)
             {
@@ -58,19 +64,28 @@ namespace Unfinished.Presentation.Input
 
             if (kb != null)
             {
-                if (kb.aKey.isPressed || kb.leftArrowKey.isPressed) move.x -= 1f;
-                if (kb.dKey.isPressed || kb.rightArrowKey.isPressed) move.x += 1f;
-                if (kb.sKey.isPressed || kb.downArrowKey.isPressed) move.y -= 1f;
-                if (kb.wKey.isPressed || kb.upArrowKey.isPressed) move.y += 1f;
+                if (AnyHeld(kb, _map.MoveLeft)) move.x -= 1f;
+                if (AnyHeld(kb, _map.MoveRight)) move.x += 1f;
+                if (AnyHeld(kb, _map.MoveDown)) move.y -= 1f;
+                if (AnyHeld(kb, _map.MoveUp)) move.y += 1f;
 
-                forward = kb.eKey.isPressed;
-                back = kb.qKey.isPressed;
-                tab = kb.tabKey.wasPressedThisFrame;
+                forward = kb[_map.Forward].isPressed;
+                back = kb[_map.Back].isPressed;
+                tab = kb[_map.SwitchView].wasPressedThisFrame;
             }
 
-            if (spacePressed) _jump = true;
+            if (jumpPressed) _jump = true;
 
-            _render = new InputSnapshot(move, spacePressed, tab, clickPressed, pointerPos, forward, back, submitPressed);
+            _render = new InputSnapshot(move, jumpPressed, tab, clickPressed, pointerPos, forward, back, submitPressed);
+        }
+
+        private static bool AnyHeld(Keyboard kb, Key[] keys)
+        {
+            for (int i = 0; i < keys.Length; i++)
+            {
+                if (kb[keys[i]].isPressed) return true;
+            }
+            return false;
         }
 
         public void BeginStep()

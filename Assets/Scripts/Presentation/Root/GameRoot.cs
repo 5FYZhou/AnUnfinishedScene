@@ -34,9 +34,20 @@ namespace Unfinished.Presentation.Root
             }
 
             _gameManager = new GameManager();
+            _sceneTransition = SceneTransition.CreatePersistent();
+        }
+
+        private void OnEnable()
+        {
+            if (Instance != this) return;
+            EnsureInputProvider();
+        }
+
+        private void EnsureInputProvider()
+        {
+            if (_inputProvider != null) return;
             _inputProvider = new InputProvider();
             _inputProvider.Init();
-            _sceneTransition = SceneTransition.CreatePersistent();
         }
 
         public bool RequestNextLevel()

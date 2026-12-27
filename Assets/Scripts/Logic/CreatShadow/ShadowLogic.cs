@@ -1,5 +1,5 @@
 using System;
-using UnityEngine;
+using System.Numerics;
 
 namespace Unfinished.Logic.CreatShadow
 {
@@ -54,7 +54,7 @@ namespace Unfinished.Logic.CreatShadow
 
         private void ProjectAndApply(in ShadowProjectionInput input)
         {
-            var plane = new CurtainPlane(input.CurtainOrigin, input.CurtainNormal, Vector3.up);
+            var plane = new CurtainPlane(input.CurtainOrigin, input.CurtainNormal, Vector3.UnitY);
             ProjectionResult res = ShadowProjectionMath.Project(input.LightPosition,
                 input.Center, input.BoundsMin, input.BoundsMax, in plane);
             Vector3 pos = res.Hit ? plane.ToWorld(res.Center) + input.Offset : default;

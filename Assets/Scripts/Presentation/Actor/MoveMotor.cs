@@ -1,4 +1,5 @@
-﻿using Unfinished.Logic.Actor;
+﻿using Numerics = System.Numerics;
+using Unfinished.Logic.Actor;
 using UnityEngine;
 
 namespace Unfinished.Presentation.Actor
@@ -39,7 +40,7 @@ namespace Unfinished.Presentation.Actor
                 if (index != -1) groundLayer = 1 << index;
             }
             _doorTouched = false;
-            SetVelocity(Vector2.zero);
+            SetVelocity(default);
             return true;
         }
 
@@ -74,9 +75,9 @@ namespace Unfinished.Presentation.Actor
             _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, vy);
         }
 
-        public void SetVelocity(Vector2 velocity)
+        public void SetVelocity(Numerics.Vector2 velocity)
         {
-            if (_rb != null) _rb.linearVelocity = velocity;
+            if (_rb != null) _rb.linearVelocity = new Vector2(velocity.X, velocity.Y);
         }
 
         public void SetPhysicsEnabled(bool active)
@@ -86,7 +87,7 @@ namespace Unfinished.Presentation.Actor
             if (!active)
             {
                 _doorTouched = false;
-                SetVelocity(Vector2.zero);
+                SetVelocity(default);
             }
         }
 

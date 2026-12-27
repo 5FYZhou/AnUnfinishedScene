@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Numerics = System.Numerics;
 using Unfinished.Data;
 using Unfinished.Logic;
 using Unfinished.Logic.MovableCaster;
@@ -56,12 +57,12 @@ namespace Unfinished.Presentation
             _logic.Tick(deltaTime, in input);
         }
 
-        public bool TryPickCaster(in Vector2 pointerPosition, out CasterPick pick)
+        public bool TryPickCaster(in Numerics.Vector2 pointerPosition, out CasterPick pick)
         {
             pick = default;
             if (mainCam == null || !mainCam.enabled) return false;
 
-            Ray ray = mainCam.ScreenPointToRay(pointerPosition);
+            Ray ray = mainCam.ScreenPointToRay(new Vector2(pointerPosition.X, pointerPosition.Y));
             if (!Physics.Raycast(ray, out RaycastHit hit, 1000f)) return false;
 
             Transform t = hit.transform;
@@ -102,7 +103,7 @@ namespace Unfinished.Presentation
         {
             if (_casters.TryGetValue(move.CasterKey, out CasterEntry entry) && entry.Go != null)
             {
-                entry.Go.transform.Translate(move.Delta, Space.World);
+                entry.Go.transform.Translate(new Vector3(move.Delta.X, move.Delta.Y, move.Delta.Z), Space.World);
             }
         }
 

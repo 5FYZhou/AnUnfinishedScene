@@ -10,5 +10,7 @@ public class PlayerConfig_SO : ScriptableObject
 
     [Tooltip("起跳初速度（单位/秒）；0 表示不跳")]
     [Min(0f)] public float jumpSpeed = 4f;
+
+    public PlayerConfig ToConfig() => new PlayerConfig(moveSpeed, jumpSpeed);
 }
 }

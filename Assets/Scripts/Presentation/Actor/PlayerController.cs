@@ -88,7 +88,7 @@ namespace Unfinished.Presentation.Actor
                 _anim = null;
                 return;
             }
-            _logic = new PlayerLogic(config, _motor, this);
+            _logic = new PlayerLogic(config.ToConfig(), _motor, this);
         }
 
         public void FixedTick(float deltaTime, in InputSnapshot input)

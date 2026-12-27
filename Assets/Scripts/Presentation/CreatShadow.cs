@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Numerics = System.Numerics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Unfinished.Data;
@@ -77,9 +78,10 @@ namespace Unfinished.Presentation.CreatShadow
                 GameObject source = r.gameObject;
                 if (!ShadowMappings.TryResolve(_levelId, source.name, out ShadowMapping mapping)) continue;
 
-                input = new ShadowProjectionInput(source.GetInstanceID(), source.name, _lightPos,
-                    _curtainOrigin, _curtainNormal, r.transform.position, r.bounds.min, r.bounds.max,
-                    offset, in mapping);
+                input = new ShadowProjectionInput(source.GetInstanceID(), source.name,
+                    ToNumerics(_lightPos), ToNumerics(_curtainOrigin), ToNumerics(_curtainNormal),
+                    ToNumerics(r.transform.position), ToNumerics(r.bounds.min), ToNumerics(r.bounds.max),
+                    ToNumerics(offset), in mapping);
                 return true;
             }
 
@@ -136,7 +138,7 @@ namespace Unfinished.Presentation.CreatShadow
             GameObject go = new GameObject("2D_" + output.CasterName);
             if (parent) go.transform.SetParent(parent);
 
-            go.transform.position = output.Position;
+            go.transform.position = ToUnity(output.Position);
             go.layer = output.Mapping.IsTrigger
                 ? LayerMask.NameToLayer("Default")
                 : LayerMask.NameToLayer("Ground");
@@ -156,7 +158,7 @@ namespace Unfinished.Presentation.CreatShadow
 
         private void RefreshShadow(GameObject shadowGo, in ShadowProjectionOutput output)
         {
-            shadowGo.transform.position = output.Position;
+            shadowGo.transform.position = ToUnity(output.Position);
             SpriteRenderer sr = shadowGo.GetComponent<SpriteRenderer>();
             if (sr != null) ApplySpriteScale(sr, in output);
         }
@@ -166,11 +168,14 @@ namespace Unfinished.Presentation.CreatShadow
             Vector2 spriteSize = sr.sprite.bounds.size;
 
             sr.transform.localScale = new Vector3(
-                output.Size.x / spriteSize.x,
-                output.Size.y / spriteSize.y,
+                output.Size.X / spriteSize.x,
+                output.Size.Y / spriteSize.y,
                 1f
             );
         }
+        private static Numerics.Vector3 ToNumerics(Vector3 v) => new Numerics.Vector3(v.x, v.y, v.z);
+        private static Vector3 ToUnity(Numerics.Vector3 v) => new Vector3(v.X, v.Y, v.Z);
+
         private void ApplyCollider(GameObject go, bool isTrigger, string shadowTag)
         {
             var collider = go.AddComponent<BoxCollider2D>();

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
 using Unfinished.Data;
-using UnityEngine;
 
 namespace Unfinished.Logic.MovableCaster
 {
@@ -29,19 +29,19 @@ namespace Unfinished.Logic.MovableCaster
 
             if (_selectedKey == 0) return;
 
-            Vector3 move = new Vector3(input.Move.x, input.Move.y, 0f);
-            if (move.y > 0f && _offset.y >= _config.MaxOffset.Y) move.y = 0f;
-            if (move.y < 0f && _offset.y <= _config.MinOffset.Y) move.y = 0f;
-            if (move.x > 0f && _offset.x >= _config.MaxOffset.X) move.x = 0f;
-            if (move.x < 0f && _offset.x <= _config.MinOffset.X) move.x = 0f;
+            Vector3 move = new Vector3(input.Move.X, input.Move.Y, 0f);
+            if (move.Y > 0f && _offset.Y >= _config.MaxOffset.Y) move.Y = 0f;
+            if (move.Y < 0f && _offset.Y <= _config.MinOffset.Y) move.Y = 0f;
+            if (move.X > 0f && _offset.X >= _config.MaxOffset.X) move.X = 0f;
+            if (move.X < 0f && _offset.X <= _config.MinOffset.X) move.X = 0f;
 
-            if (input.ForwardHeld && _offset.z < _config.MaxOffset.Z) move.z += 1f;
-            if (input.BackHeld && _offset.z > _config.MinOffset.Z) move.z -= 1f;
+            if (input.ForwardHeld && _offset.Z < _config.MaxOffset.Z) move.Z += 1f;
+            if (input.BackHeld && _offset.Z > _config.MinOffset.Z) move.Z -= 1f;
 
-            Vector3 delta = move.sqrMagnitude > 0f
-                ? move.normalized * (_config.Speed * deltaTime)
-                : Vector3.zero;
-            if (delta.sqrMagnitude == 0f) return;
+            Vector3 delta = move.LengthSquared() > 0f
+                ? Vector3.Normalize(move) * (_config.Speed * deltaTime)
+                : Vector3.Zero;
+            if (delta.LengthSquared() == 0f) return;
 
             _offset += delta;
             _offsets[_selectedKey] = _offset;
@@ -65,14 +65,14 @@ namespace Unfinished.Logic.MovableCaster
 
             if (nextKey == 0)
             {
-                _offset = Vector3.zero;
+                _offset = Vector3.Zero;
                 _view.ApplySelection(default);
                 return;
             }
 
             if (!_offsets.TryGetValue(nextKey, out _offset))
             {
-                _offset = Vector3.zero;
+                _offset = Vector3.Zero;
                 _offsets.Add(nextKey, _offset);
             }
 

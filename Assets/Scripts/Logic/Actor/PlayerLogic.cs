@@ -1,12 +1,12 @@
-﻿using Unfinished.Data;
-using UnityEngine;
+﻿using System.Numerics;
+using Unfinished.Data;
 
 namespace Unfinished.Logic.Actor
 {
     /// <summary>玩家状态与业务规则所有者：每步由输入快照算出输出快照</summary>
     public sealed class PlayerLogic
     {
-        private readonly PlayerConfig_SO _config;
+        private readonly PlayerConfig _config;
         private readonly IMoveMotor _motor;
         private readonly IPlayerView _view;
         private bool _isJumping;
@@ -17,7 +17,7 @@ namespace Unfinished.Logic.Actor
         private GameState _state;
         private bool _active;
 
-        public PlayerLogic(PlayerConfig_SO config, IMoveMotor motor, IPlayerView view)
+        public PlayerLogic(in PlayerConfig config, IMoveMotor motor, IPlayerView view)
         {
             _config = config;
             _motor = motor;
@@ -70,17 +70,17 @@ namespace Unfinished.Logic.Actor
 
             if (ctx.IsGrounded) _isJumping = false;
 
-            bool isLeft = ctx.Input.Move.x < 0f;
-            bool isRight = ctx.Input.Move.x > 0f;
+            bool isLeft = ctx.Input.Move.X < 0f;
+            bool isRight = ctx.Input.Move.X > 0f;
             // 幕前屏幕方向与幕后操作方向相反，保留源项目镜像映射
             _facing = isLeft ? 1 : isRight ? -1 : 0;
             _isMoving = isLeft || isRight;
-            _motor.SetVelocityX(_facing * _config.moveSpeed);
+            _motor.SetVelocityX(_facing * _config.MoveSpeed);
 
             if (ctx.Input.JumpPressed && !_isJumping && ctx.IsGrounded)
             {
                 _isJumping = true;
-                _motor.SetVelocityY(_config.jumpSpeed);
+                _motor.SetVelocityY(_config.JumpSpeed);
             }
 
             return new PlayerOutput(_isJumping, _isMoving, _facing, false, _doorTouched);
@@ -91,7 +91,7 @@ namespace Unfinished.Logic.Actor
             _isJumping = false;
             _isMoving = false;
             _facing = 0;
-            _motor.SetVelocity(Vector2.zero);
+            _motor.SetVelocity(Vector2.Zero);
         }
     }
 }

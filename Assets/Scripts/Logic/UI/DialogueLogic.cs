@@ -1,5 +1,5 @@
-﻿using Unfinished.Data;
-using UnityEngine;
+﻿using System;
+using Unfinished.Data;
 
 namespace Unfinished.Logic.UI
 {
@@ -32,7 +32,7 @@ namespace Unfinished.Logic.UI
         public DialogueLogic(in DialogueConfig config)
         {
             _sentences = config.Sentences;
-            _speed = Mathf.Max(0f, config.CharsPerSecond);
+            _speed = MathF.Max(0f, config.CharsPerSecond);
 
             int first = NextNonEmpty(0);
             if (first >= Length) _finished = true;
@@ -47,7 +47,7 @@ namespace Unfinished.Logic.UI
             if (_shownChars < _current.Length)
             {
                 _visibleChars += _speed * deltaTime;
-                int count = Mathf.Min(_current.Length, Mathf.FloorToInt(_visibleChars));
+                int count = Math.Min(_current.Length, (int)MathF.Floor(_visibleChars));
                 if (count != _shownChars)
                 {
                     _shownChars = count;

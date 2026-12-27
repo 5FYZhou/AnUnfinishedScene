@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using Numerics = System.Numerics;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using Unfinished.Logic;
 
@@ -53,7 +54,7 @@ namespace Unfinished.Presentation.Input
             if (!_gameplayEnabled)
             {
                 _jump = false;
-                _render = new InputSnapshot(Vector2.zero, false, false, false, pointerPos, false, false, _submitEnabled && submitPressed);
+                _render = new InputSnapshot(default(Numerics.Vector2), false, false, false, ToNumerics(pointerPos), false, false, _submitEnabled && submitPressed);
                 return;
             }
 
@@ -76,7 +77,7 @@ namespace Unfinished.Presentation.Input
 
             if (jumpPressed) _jump = true;
 
-            _render = new InputSnapshot(move, jumpPressed, tab, clickPressed, pointerPos, forward, back, submitPressed);
+            _render = new InputSnapshot(ToNumerics(move), jumpPressed, tab, clickPressed, ToNumerics(pointerPos), forward, back, submitPressed);
         }
 
         private static bool AnyHeld(Keyboard kb, Key[] keys)
@@ -90,7 +91,7 @@ namespace Unfinished.Presentation.Input
 
         public void BeginStep()
         {
-            _step = new InputSnapshot(_render.Move, _gameplayEnabled && _jump, false, false, Vector2.zero, false, false, false);
+            _step = new InputSnapshot(_render.Move, _gameplayEnabled && _jump, false, false, default, false, false, false);
             _jump = false;
         }
 
@@ -105,5 +106,7 @@ namespace Unfinished.Presentation.Input
             _render = default;
             _step = default;
         }
+
+        private static Numerics.Vector2 ToNumerics(Vector2 v) => new Numerics.Vector2(v.x, v.y);
     }
 }

@@ -1,4 +1,5 @@
-using UnityEngine;
+using System;
+using System.Numerics;
 
 namespace Unfinished.Logic.CreatShadow
 {
@@ -13,15 +14,15 @@ namespace Unfinished.Logic.CreatShadow
         public CurtainPlane(Vector3 origin, Vector3 normal, Vector3 worldUp)
         {
             Origin = origin;
-            Normal = normal.normalized;
-            Right = Vector3.Cross(worldUp, Normal).normalized;
-            Up = Vector3.Cross(Normal, Right).normalized;
+            Normal = Vector3.Normalize(normal);
+            Right = Vector3.Normalize(Vector3.Cross(worldUp, Normal));
+            Up = Vector3.Normalize(Vector3.Cross(Normal, Right));
         }
 
         public static CurtainPlane FromZ(float z) =>
-            new CurtainPlane(new Vector3(0f, 0f, z), Vector3.forward, Vector3.up);
+            new CurtainPlane(new Vector3(0f, 0f, z), Vector3.UnitZ, Vector3.UnitY);
 
-        public Vector3 ToWorld(Vector2 uv) => Origin + Right * uv.x + Up * uv.y;
+        public Vector3 ToWorld(Vector2 uv) => Origin + Right * uv.X + Up * uv.Y;
     }
 
     public readonly struct ProjectionResult
@@ -45,7 +46,7 @@ namespace Unfinished.Logic.CreatShadow
         {
             Vector3 dir = point - light;
             float denom = Vector3.Dot(dir, plane.Normal);
-            if (Mathf.Abs(denom) < 1e-6f)
+            if (MathF.Abs(denom) < 1e-6f)
             {
                 uv = default;
                 return false;
@@ -74,9 +75,9 @@ namespace Unfinished.Logic.CreatShadow
             for (int i = 0; i < 8; i++)
             {
                 Vector3 corner = new Vector3(
-                    (i & 1) == 0 ? min.x : max.x,
-                    (i & 2) == 0 ? min.y : max.y,
-                    (i & 4) == 0 ? min.z : max.z);
+                    (i & 1) == 0 ? min.X : max.X,
+                    (i & 2) == 0 ? min.Y : max.Y,
+                    (i & 4) == 0 ? min.Z : max.Z);
                 if (!TryProjectPoint(light, corner, in plane, out Vector2 uv)) continue;
 
                 lo = Vector2.Min(lo, uv);

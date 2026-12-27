@@ -1,41 +1,13 @@
+using System.Numerics;
+
 namespace Unfinished.Data
 {
-    public readonly struct Vec3
-    {
-        public readonly float X;
-        public readonly float Y;
-        public readonly float Z;
-
-        public Vec3(float x, float y, float z)
-        {
-            X = x;
-            Y = y;
-            Z = z;
-        }
-    }
-
-    public readonly struct Quat
-    {
-        public readonly float X;
-        public readonly float Y;
-        public readonly float Z;
-        public readonly float W;
-
-        public Quat(float x, float y, float z, float w)
-        {
-            X = x;
-            Y = y;
-            Z = z;
-            W = w;
-        }
-    }
-
     public readonly struct CameraPose
     {
-        public readonly Vec3 Position;
-        public readonly Quat Rotation;
+        public readonly Vector3 Position;
+        public readonly Quaternion Rotation;
 
-        public CameraPose(Vec3 position, Quat rotation)
+        public CameraPose(Vector3 position, Quaternion rotation)
         {
             Position = position;
             Rotation = rotation;
@@ -110,11 +82,11 @@ namespace Unfinished.Data
         public static CameraFlightConfig Create() =>
             new CameraFlightConfig(
                 new CameraPose(
-                    new Vec3(-6.79f, 5.13f, -0.71f),
-                    new Quat(0.019683845f, 0.4162193f, -0.011506772f, 0.9089784f)),
+                    new Vector3(-6.79f, 5.13f, -0.71f),
+                    new Quaternion(0.019683845f, 0.4162193f, -0.011506772f, 0.9089784f)),
                 new CameraPose(
-                    new Vec3(-2.17f, 5.05f, 6.55f),
-                    new Quat(0f, 1f, 0f, 0f)),
+                    new Vector3(-2.17f, 5.05f, 6.55f),
+                    new Quaternion(0f, 1f, 0f, 0f)),
                 0.6f,
                 CreateLinearCurve());
 

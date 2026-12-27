@@ -1,15 +1,17 @@
+using System.Numerics;
+
 namespace Unfinished.Data
 {
     /// <summary>皮影放置配置</summary>
     public readonly struct CastPlacementEntry
     {
         public readonly string CastId;
-        public readonly Vec3 LocalScale;
-        public readonly Vec3 LocalPosition;
+        public readonly Vector3 LocalScale;
+        public readonly Vector3 LocalPosition;
         public readonly string Tag;
 
-        public CastPlacementEntry(string castId, in Vec3 localScale,
-            in Vec3 localPosition, string tag)
+        public CastPlacementEntry(string castId, in Vector3 localScale,
+            in Vector3 localPosition, string tag)
         {
             CastId = castId;
             LocalScale = localScale;
@@ -27,31 +29,31 @@ namespace Unfinished.Data
         private static readonly CastPlacementEntry[] Level1 =
         {
             new CastPlacementEntry("Plank_Color",
-                new Vec3(0.20000002f, 0.7863707f, 0.024902003f),
-                new Vec3(12.391f, -3.491f, 4.249f), DefaultTag),
+                new Vector3(0.20000002f, 0.7863707f, 0.024902003f),
+                new Vector3(12.391f, -3.491f, 4.249f), DefaultTag),
             new CastPlacementEntry("Stone_Color",
-                new Vec3(0.1f, 0.5199316f, 0.044540986f),
-                new Vec3(10.915f, -3.176f, 4.408f), DefaultTag),
+                new Vector3(0.1f, 0.5199316f, 0.044540986f),
+                new Vector3(10.915f, -3.176f, 4.408f), DefaultTag),
         };
 
         private static readonly CastPlacementEntry[] Level2 =
         {
             new CastPlacementEntry("L2_Plank",
-                new Vec3(0.25966668f, 0.7863707f, 0.037f),
-                new Vec3(12.391f, -3.491f, 4.249f), DefaultTag),
+                new Vector3(0.25966668f, 0.7863707f, 0.037f),
+                new Vector3(12.391f, -3.491f, 4.249f), DefaultTag),
             new CastPlacementEntry("L2_Rack",
-                new Vec3(0.16366667f, 0.7863707f, 0.17866667f),
-                new Vec3(10.5f, -3.05f, 4.4f), DefaultTag),
+                new Vector3(0.16366667f, 0.7863707f, 0.17866667f),
+                new Vector3(10.5f, -3.05f, 4.4f), DefaultTag),
             new CastPlacementEntry("L2_Vat",
-                new Vec3(0.186f, 0.7863707f, 0.15466666f),
-                new Vec3(14.05f, -3.15f, 4.4f), DefaultTag),
+                new Vector3(0.186f, 0.7863707f, 0.15466666f),
+                new Vector3(14.05f, -3.15f, 4.4f), DefaultTag),
         };
 
         private static readonly CastPlacementEntry[] Level3 =
         {
             new CastPlacementEntry("L3_Plank",
-                new Vec3(0.25966668f, 0.7863707f, 0.037f),
-                new Vec3(12.391f, -3.491f, 4.249f), DefaultTag),
+                new Vector3(0.25966668f, 0.7863707f, 0.037f),
+                new Vector3(12.391f, -3.491f, 4.249f), DefaultTag),
         };
 
         public static CastPlacementEntry[] Get(int levelId)

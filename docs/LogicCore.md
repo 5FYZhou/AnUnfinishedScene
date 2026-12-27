@@ -77,16 +77,30 @@ dotnet build D:/UnityProjects/AnUnfinishedScene/LogicCore/LogicCore.csproj -c Re
 - `GameManager`：维护基础状态 `BaseState` 与 `Paused` 覆盖栈，`CurrentState` 返回当前有效状态，状态变化时通过 `EventCenter.CallGameStateChanged` 广播。
 - `EventCenter.GameStateChanged`：事件参数 `(GameState, GameStateFlags)`，`GameStateFlags` 含 `GameplayInputEnabled`、`SubmitEnabled`、`IsPaused`，表现层据此控制输入与 UI。
 - `SceneName`：统一处理 `Level_正整数` 场景名的拼接、校验与 id 解析，禁止在表现层自行拼字符串。
+- `CameraLogic.Interpolate`：直接使用 `System.Numerics.Vector3.Lerp` 与 `Quaternion.Slerp`（含最短路径符号翻转），表现层无需自行实现插值。
 
 ## 编码约束
 
 必须遵守：
 
 1. 不使用 `UnityEngine`、`Silk.NET`、OpenGL API、`MonoBehaviour`、`ScriptableObject`。
-2. 数学类型使用 `System.Numerics`（`Vector2`、`Vector3`）或 `LogicCore/Data` 中的纯结构；表现层负责与Unity `Vector3` / Silk.NET `Vector2` 互转。
+2. 数学与颜色类型统一使用 `System.Numerics`：`Vector2`、`Vector3`、`Quaternion`、`Vector4`；`LogicCore/Data` 不再自定义向量、四元数或颜色结构。表现层负责与 Unity `Vector3`/`Quaternion`/`Color` 或 Silk.NET 类型逐分量互转（Unity 侧用 `using Numerics = System.Numerics;` 别名避免与 `UnityEngine` 同名类型冲突）。
 3. 不引入 net8.0 专属 API，目标框架为 `netstandard2.1`。
 4. 共享规则与数据表只在此处实现，表现层不复制逻辑。
 5. 新增公开类型放在 `Unfinished.Logic.*` 或 `Unfinished.Data` 命名空间，保持与现有 Unity 表现层 `using` 一致。
+
+## Unity 衔接核对
+
+Unity 表现层通过 `using Numerics = System.Numerics;` 别名区分同名类型，逐分量互转：
+
+| 契约字段 | Unity 侧使用处 | 转换方式 |
+|---|---|---|
+| `CameraPose.Position`（`Numerics.Vector3`） | `CameraController.ApplyPose` / `ToPose` | `new Vector3(p.X, p.Y, p.Z)` ↔ `new Numerics.Vector3(tf.position.x, tf.position.y, tf.position.z)` |
+| `CameraPose.Rotation`（`Numerics.Quaternion`） | `CameraController.ApplyPose` / `ToPose` | `new Quaternion(r.X, r.Y, r.Z, r.W)` ↔ `new Numerics.Quaternion(tf.rotation.x, tf.rotation.y, tf.rotation.z, tf.rotation.w)`；两者构造参数顺序均为 `x, y, z, w` |
+| `CasterSelection.HighlightColor`（`Numerics.Vector4`） | `CasterMoveController.TryPaintHighlight` | `new Color(rgba.X, rgba.Y, rgba.Z, rgba.W)`；`X/Y/Z/W` 对应 `R/G/B/A`，取值 `0~1` |
+| `CastPlacementEntry.LocalScale` / `LocalPosition`（`Numerics.Vector3`） | `CastPlacementUI.PlaceCast` | `new Vector3(entry.LocalScale.X, entry.LocalScale.Y, entry.LocalScale.Z)` |
+| `CasterMove.Delta`（`Numerics.Vector3`） | `CasterMoveController.ApplyMove` | `new Vector3(move.Delta.X, move.Delta.Y, move.Delta.Z)` |
+| `InputSnapshot` / `IMoveMotor` / `IShadowView` | `InputProvider` / `MoveMotor` / `CreatShadow` | 已使用 `Numerics` 别名，无需改动 |
 
 ## 改动与发布流程
 

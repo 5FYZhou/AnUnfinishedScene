@@ -4,22 +4,25 @@
 
 ## 基础值类型
 
-定义于 `CameraFlightConfig.cs` 与 `CasterMoveConfig.cs`：
+`LogicCore/Data` **不再自定义向量、四元数或颜色结构**，统一使用 .NET 标准 `System.Numerics` 值类型，保证 Unity 与 OpenGL 两套表现层用同一套数学类型：
 
-| 类型 | 字段 | 说明 |
+| 类型 | 字段 | 用途 |
 |---|---|---|
-| `Vec3` | `X`, `Y`, `Z`（`float`） | 只读结构体，纯 C# 三维向量，与 Unity / Silk.NET 解耦 |
-| `Quat` | `X`, `Y`, `Z`, `W`（`float`） | 只读结构体，四元数 |
-| `Rgba` | `R`, `G`, `B`, `A`（`float`） | 四通道颜色，取值 `0~1` |
+| `System.Numerics.Vector3` | `X`, `Y`, `Z`（`float`） | 位置、缩放、位移、边界（`CameraPose.Position`、`CastPlacementEntry.LocalScale`/`LocalPosition`、`CasterMoveConfig.MinOffset`/`MaxOffset`、`CasterMove.Delta` 等） |
+| `System.Numerics.Quaternion` | `X`, `Y`, `Z`, `W`（`float`） | 旋转（`CameraPose.Rotation`），构造参数顺序为 `x, y, z, w`，与 Unity `Quaternion` 一致 |
+| `System.Numerics.Vector4` | `X`, `Y`, `Z`, `W`（`float`） | 四通道颜色（`CasterMoveConfig.HighlightColor`、`CasterSelection.HighlightColor`），`X/Y/Z/W` 对应 `R/G/B/A`，取值 `0~1` |
+| `System.Numerics.Vector2` | `X`, `Y`（`float`） | 二维输入与指针坐标（`InputSnapshot`、`IMovableCasterView`） |
+
+`CameraLogic` 的位置与旋转插值直接使用 `Vector3.Lerp` 与 `Quaternion.Slerp`，不再自行实现四元数插值。
 
 ## 配置与数据表
 
 | 文件 | 类型 | 内容 |
 |---|---|---|
 | `PlayerConfig.cs` | `readonly struct PlayerConfig` | `MoveSpeed`、`JumpSpeed`（单位/秒；0 表示不移动 / 不跳） |
-| `CameraFlightConfig.cs` | `CameraFlightConfig` 等 | 相机飞行/切换相关纯数据 |
-| `CastPlacementConfig.cs` | `CastPlacementEntry`、`CastPlacementTable` | 按关卡写死的皮影放置表：`CastId`、`LocalScale`、`LocalPosition`、`Tag` |
-| `CasterMoveConfig.cs` | `CasterMoveConfig` | 可移动皮影相对初始位置的边界 `MinOffset`/`MaxOffset`、`Speed`、`HighlightColor`（默认 `DefaultHighlight`） |
+| `CameraFlightConfig.cs` | `CameraPose`、`CameraFrame`、`CameraFlightConfig`、`CameraFlightDefaults` | 相机飞行/切换相关纯数据；`CameraPose` 含 `Vector3 Position` 与 `Quaternion Rotation` |
+| `CastPlacementConfig.cs` | `CastPlacementEntry`、`CastPlacementTable` | 按关卡写死的皮影放置表：`CastId`、`Vector3 LocalScale`、`Vector3 LocalPosition`、`Tag` |
+| `CasterMoveConfig.cs` | `CasterMoveConfig`、`CasterMoveTable` | 可移动皮影相对初始位置的边界 `Vector3 MinOffset`/`MaxOffset`、`Speed`、`Vector4 HighlightColor`（默认 `DefaultHighlight`） |
 | `DialogueConfig.cs` | `DialogueConfig`、`DialogueTable` | 单关对话句子 `Sentences`、逐字节奏 `CharsPerSecond`（默认 30） |
 | `ShadowMapping.cs` | `ShadowMapping`、`ShadowMappings` | 按关卡写死的影子映射：`CasterId`、`SpriteId`、`OrderInLayer`、`IsTrigger`、`Tag` |
 
@@ -54,6 +57,6 @@
 |---|---|
 | 速度 | 单位/秒（`float`） |
 | 时间步长 | 秒（`DeltaTime`） |
-| 颜色通道 | `0~1`（`Rgba`） |
-| 坐标 | 由 `Vec3` / `System.Numerics.Vector2` 表达，轴含义以现有 Unity 2D 场景为准，表现层负责坐标系转换 |
+| 颜色通道 | `0~1`，由 `System.Numerics.Vector4` 表达，`X/Y/Z/W` 对应 `R/G/B/A`；Unity 侧转 `Color` 时按 `new Color(v.X, v.Y, v.Z, v.W)` |
+| 坐标与旋转 | 由 `System.Numerics.Vector2`/`Vector3`/`Quaternion` 表达，轴含义以现有 Unity 2D 场景为准；Unity 侧通过 `Numerics` 别名逐分量与 `UnityEngine.Vector3`/`Quaternion` 互转，OpenGL 侧可直接复用 |
 | 层级顺序 | `OrderInLayer`（`int`），仅用于渲染排序，逻辑层不解释其引擎语义 |

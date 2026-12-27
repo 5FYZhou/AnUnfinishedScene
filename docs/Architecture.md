@@ -55,7 +55,7 @@ AnUnfinishedScene/            # Git 仓库根（origin/main 仍为单 Unity 项�
 └───────────────────┘  └─────────────────────┘
 ```
 
-- **Unity 侧接入方式（方案 A）**：`LogicCore` 编译为 `netstandard2.1` 程序集，输出到 `UnityProject/Assets/Plugins/LogicCore.dll`。该目录下的 DLL 未绑定 asmdef，由 Unity 自动引用；`Unfinished.Presentation.asmdef` 等保留 `overrideReferences: false`，因此无需逐条列出预编译引用。
+- **Unity 侧接入方式**：`LogicCore` 编译为 `netstandard2.1` 程序集，输出到 `UnityProject/Assets/Plugins/LogicCore.dll`。该目录下的 DLL 未绑定 asmdef，由 Unity 自动引用；`Unfinished.Presentation.asmdef` 等保留 `overrideReferences: false`，因此无需逐条列出预编译引用。
 - **OpenGL 侧接入方式**：`Graphics_Game.csproj` 通过 `<ProjectReference Include="..\..\LogicCore\LogicCore.csproj" />` 直接引用项目，构建时自动编译 LogicCore。
 - **禁止反向依赖**：`LogicCore` 不得引用任何表现层类型、UnityEngine、Silk.NET 或 OpenGL API。
 

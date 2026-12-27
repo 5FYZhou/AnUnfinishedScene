@@ -23,9 +23,9 @@ namespace Unfinished.Logic.MovableCaster
     {
         public readonly bool HasSelection;
         public readonly int CasterKey;
-        public readonly Rgba HighlightColor;
+        public readonly Vector4 HighlightColor;
 
-        public CasterSelection(int casterKey, in Rgba highlightColor)
+        public CasterSelection(int casterKey, in Vector4 highlightColor)
         {
             HasSelection = true;
             CasterKey = casterKey;

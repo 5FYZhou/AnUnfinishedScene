@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+using Numerics = System.Numerics;
+using UnityEngine;
 using Unfinished.Data;
 using Unfinished.Logic;
 using Unfinished.Logic.CameraMotion;
@@ -48,8 +49,8 @@ namespace Unfinished.Presentation
 
         private void ApplyPose(in CameraPose pose)
         {
-            Vec3 p = pose.Position;
-            Quat r = pose.Rotation;
+            Numerics.Vector3 p = pose.Position;
+            Numerics.Quaternion r = pose.Rotation;
             mainCam.transform.position = new Vector3(p.X, p.Y, p.Z);
             mainCam.transform.rotation = new Quaternion(r.X, r.Y, r.Z, r.W);
         }
@@ -72,8 +73,8 @@ namespace Unfinished.Presentation
 
         private static CameraPose ToPose(Transform tf) =>
             new CameraPose(
-                new Vec3(tf.position.x, tf.position.y, tf.position.z),
-                new Quat(tf.rotation.x, tf.rotation.y, tf.rotation.z, tf.rotation.w));
+                new Numerics.Vector3(tf.position.x, tf.position.y, tf.position.z),
+                new Numerics.Quaternion(tf.rotation.x, tf.rotation.y, tf.rotation.z, tf.rotation.w));
 
         private static float[] SampleCurve(AnimationCurve curve)
         {

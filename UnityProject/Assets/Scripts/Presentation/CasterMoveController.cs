@@ -107,13 +107,13 @@ namespace Unfinished.Presentation
             }
         }
 
-        private bool TryPaintHighlight(int key, in Rgba rgba)
+        private bool TryPaintHighlight(int key, in Numerics.Vector4 rgba)
         {
             if (!_casters.TryGetValue(key, out CasterEntry entry) || entry.Go == null) return false;
 
             EnsureColors(entry);
             if (entry.Renderers.Count == 0) return false;
-            ApplyColors(entry, new Color(rgba.R, rgba.G, rgba.B, rgba.A), false);
+            ApplyColors(entry, new Color(rgba.X, rgba.Y, rgba.Z, rgba.W), false);
             return true;
         }
 

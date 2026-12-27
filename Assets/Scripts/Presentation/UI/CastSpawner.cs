@@ -72,20 +72,6 @@ public class CastSpawner : MonoBehaviour
 
         if (!string.IsNullOrEmpty(info.tag) && info.tag != "Untagged")
             cast.tag = info.tag;
-
-        var mov = cast.GetComponent<Movable>();
-        if (mov != null)
-        {
-            mov.maxLeft = info.BorderXY.x;
-            mov.maxRight = info.BorderXY.x;
-            mov.maxUp = info.BorderXY.y;
-            mov.maxDown = info.BorderXY.y;
-            mov.maxForward = info.BorderZ.x;
-            mov.maxBackward = info.BorderZ.y;
-            mov.MOVABLE = info.isMovable;
-            //移动边界以生成位置为基准，Awake 时记录的实例化位置已过时
-            mov.InitPos = cast.transform.position;
-        }
     }
 }
 }

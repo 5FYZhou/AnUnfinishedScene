@@ -27,9 +27,6 @@ public class CastSpawnPair
     [Tooltip("UI 图标的 Resources 相对路径（不含 Assets/Resources/ 与扩展名）；Multiple 贴图用 #子图名 指定子 sprite，留空则不加载图标")]
     public string iconPath;
 
-    [Tooltip("是否可由 Movable 拖动")]
-    public bool isMovable = true;
-
     [Tooltip("生成实例的 Tag")]
     public string tag = "Untagged";
 
@@ -38,11 +35,5 @@ public class CastSpawnPair
 
     [Tooltip("生成时相对放置父节点（spawnParent）的初始位置，对齐 DefaultShadow 里的默认摆位")]
     public Vector3 initPosition;
-
-    [Tooltip("界面上显示的边界 X/Y（保留 GGJ 字段，供 Movable 使用）")]
-    public Vector2 BorderXY;
-
-    [Tooltip("生成时沿 Z 轴向幕后推的距离 = -BorderZ.x（保留 GGJ 字段）")]
-    public Vector2 BorderZ;
 }
 }
